@@ -1,79 +1,87 @@
 /**
- * app.js - Lógica interactiva para scientific-document-reconstructor v2.0.0
+ * app.js — Interfaz estática autónoma para scientific-document-reconstructor.
+ * Sin frameworks ni CDNs externos. Renderiza ecuaciones con MathML nativo,
+ * soporta tema Sistema / Claro / Oscuro y mantiene trazabilidad inmutable.
  */
+
+const PAGE_WIDTH = 800;
+const PAGE_HEIGHT = 520;
+const THEME_STORAGE_KEY = "sdr-theme";
 
 const PRESETS = {
   einstein_1905: {
     id: "einstein_1905",
     title: "Zur Elektrodynamik bewegter Körper",
     authors: "A. Einstein (Annalen der Physik, 17, 891–921, 1905)",
+    runningHeadLeft: "ANNALEN DER PHYSIK · BAND 17",
+    runningHeadRight: "1905 · S. 891",
     paperDate: "1905",
     blocks: [
-      new Block({
+      {
         id: "b_title",
         type: BlockType.HEADING,
         content: "Zur Elektrodynamik bewegter Körper",
         bbox: [50, 40, 700, 45],
         confidence: 0.99
-      }),
-      new Block({
+      },
+      {
         id: "b_author",
         type: BlockType.TEXT,
         content: "Von A. Einstein (Bern)",
         bbox: [260, 95, 280, 25],
         confidence: 0.98
-      }),
-      new Block({
+      },
+      {
         id: "b_sec1",
         type: BlockType.HEADING,
         content: "I. Kinematischer Teil. § 1. Definition der Gleichzeitigkeit",
         bbox: [50, 135, 700, 30],
         confidence: 0.96
-      }),
-      new Block({
+      },
+      {
         id: "b_text1",
         type: BlockType.TEXT,
         content: "Dass die Elektrodynamik Maxwells — wie dieselbe gegenwärtig aufgefasst zu werden pflegt — in ihrer Anwendung auf bewegte Körper zu Asymmetrien führt, welche den Phänomenen nicht anzuhaften scheinen, ist bekannt.",
         bbox: [50, 180, 340, 130],
         confidence: 0.94
-      }),
-      new Block({
+      },
+      {
         id: "b_text2",
         type: BlockType.TEXT,
         content: "Beispiele ähnlicher Art, sowie die misslungenen Versuche, eine Bewegung der Erde relativ zum »Licht[UNCERTAIN]« zu konstatieren, führen zu der Vermutung, dass dem Begriffe der absoluten Ruhe nicht nur in der Mechanik, sondern auch in der Elektrodynamik keine Eigenschaften der Erscheinungen entsprechen.",
         bbox: [50, 320, 340, 150],
-        confidence: 0.78 // Con incertidumbre
-      }),
-      new Block({
+        confidence: 0.78
+      },
+      {
         id: "b_sec2",
         type: BlockType.HEADING,
         content: "§ 2. Über die Relativität von Längen und Zeiten",
         bbox: [410, 180, 340, 30],
         confidence: 0.95
-      }),
-      new Block({
+      },
+      {
         id: "b_text3",
         type: BlockType.TEXT,
         content: "Wir setzen voraus, dass die Gesetze, nach denen sich die Zustände der physikalischen Systeme verändern, unabhängig seien davon, auf welches von zwei relativ zueinander in gleichförmiger Translationsbewegung befindlichen Koordinatensystemen diese Zustandsänderungen bezogen werden.",
         bbox: [410, 220, 340, 120],
         confidence: 0.96
-      }),
-      new Block({
+      },
+      {
         id: "b_eq1",
         type: BlockType.EQUATION,
         content: "\\tau = \\frac{t - \\frac{v}{c^2} x}{\\sqrt{1 - \\frac{v^2}{c^2}}}",
         latex: "\\tau = \\frac{t - \\frac{v}{c^2} x}{\\sqrt{1 - \\frac{v^2}{c^2}}}",
         bbox: [410, 355, 340, 50],
         confidence: 0.98
-      }),
-      new Block({
+      },
+      {
         id: "b_eq2",
         type: BlockType.EQUATION,
         content: "\\xi = \\frac{x - v t}{\\sqrt{1 - \\frac{v^2}{c^2}}}",
         latex: "\\xi = \\frac{x - v t}{\\sqrt{1 - \\frac{v^2}{c^2}}}",
         bbox: [410, 415, 340, 45],
         confidence: 0.97
-      })
+      }
     ]
   },
 
@@ -81,321 +89,917 @@ const PRESETS = {
     id: "shannon_1948",
     title: "A Mathematical Theory of Communication",
     authors: "C. E. Shannon (The Bell System Technical Journal, Vol. 27, 1948)",
+    runningHeadLeft: "THE BELL SYSTEM TECHNICAL JOURNAL",
+    runningHeadRight: "JULY 1948 · VOL. 27",
     paperDate: "1948",
     blocks: [
-      new Block({
+      {
         id: "b_title_s",
         type: BlockType.HEADING,
         content: "A Mathematical Theory of Communication",
         bbox: [50, 40, 700, 45],
         confidence: 0.99
-      }),
-      new Block({
+      },
+      {
         id: "b_author_s",
         type: BlockType.TEXT,
         content: "By C. E. SHANNON",
         bbox: [300, 95, 200, 25],
         confidence: 0.99
-      }),
-      new Block({
+      },
+      {
         id: "b_sec_intro",
         type: BlockType.HEADING,
         content: "Introduction",
         bbox: [50, 135, 700, 30],
         confidence: 0.98
-      }),
-      new Block({
+      },
+      {
         id: "b_text_intro",
         type: BlockType.TEXT,
         content: "The fundamental problem of communication is that of reproducing at one point either exactly or approximately a message selected at another point.",
         bbox: [50, 180, 340, 90],
         confidence: 0.97
-      }),
-      new Block({
+      },
+      {
         id: "b_sec_entropy",
         type: BlockType.HEADING,
         content: "Part I: Discrete Noiseless Systems. 6. Choice, Uncertainty and Entropy",
-        bbox: [50, 280, 340, 40],
+        bbox: [50, 280, 340, 45],
         confidence: 0.95
-      }),
-      new Block({
+      },
+      {
         id: "b_eq_entropy",
         type: BlockType.EQUATION,
         content: "H = - K \\sum_{i=1}^n p_i \\log_2 p_i",
         latex: "H = - K \\sum_{i=1}^n p_i \\log_2 p_i",
-        bbox: [50, 335, 340, 50],
+        bbox: [50, 335, 340, 55],
         confidence: 0.98
-      }),
-      new Block({
+      },
+      {
         id: "b_fig_comm",
         type: BlockType.FIGURE,
         content: "Fig. 1 — Schematic diagram of a general communication system (Information Source -> Transmitter -> Channel / Noise -> Receiver -> Destination)",
         bbox: [410, 180, 340, 160],
         confidence: 0.92
-      }),
-      new Block({
+      },
+      {
         id: "b_eq_capacity",
         type: BlockType.EQUATION,
         content: "C = W \\log_2 \\left(1 + \\frac{S}{N}\\right)",
         latex: "C = W \\log_2 \\left(1 + \\frac{S}{N}\\right)",
-        bbox: [410, 355, 340, 50],
+        bbox: [410, 355, 340, 55],
         confidence: 0.97
-      })
+      }
     ]
   }
 };
 
-let currentDoc = JSON.parse(JSON.stringify(PRESETS.einstein_1905));
-// Re-instanciar clases Block
-currentDoc.blocks = currentDoc.blocks.map(b => new Block(b));
+let currentPresetKey = "einstein_1905";
+let currentDoc = buildDocFromPreset(currentPresetKey);
+let selectedBlockId = pickDefaultBlockId(currentDoc.blocks);
+let activeExportFormat = "latex";
+let lastActionFeedback = "";
 
-let selectedBlockId = null;
+function buildDocFromPreset(key) {
+  const src = PRESETS[key];
+  const blocks = src.blocks.map(b => new Block({
+    ...b,
+    bbox: [...b.bbox]
+  }));
+  LayoutAnalyzer.solveReadingOrder(blocks, PAGE_WIDTH);
+  return {
+    id: src.id,
+    title: src.title,
+    authors: src.authors,
+    runningHeadLeft: src.runningHeadLeft,
+    runningHeadRight: src.runningHeadRight,
+    paperDate: src.paperDate,
+    blocks
+  };
+}
 
-document.addEventListener('DOMContentLoaded', () => {
-  initTabs();
-  initPresetSelector();
-  renderScanCanvas();
-  renderReconstructedDoc();
-  attachEventListeners();
-});
+function pickDefaultBlockId(blocks) {
+  const ordered = LayoutAnalyzer.solveReadingOrder(blocks, PAGE_WIDTH);
+  const uncertain = ordered.find(b => b.isUncertain);
+  return uncertain ? uncertain.id : (ordered[0] ? ordered[0].id : null);
+}
 
-function initTabs() {
-  const tabs = document.querySelectorAll('.nav-tab-btn');
-  tabs.forEach(btn => {
-    btn.addEventListener('click', () => {
-      tabs.forEach(t => {
-        t.classList.remove('active-tab');
-        t.classList.add('inactive-tab');
-      });
-      btn.classList.add('active-tab');
-      btn.classList.remove('inactive-tab');
+/* =========================================================================
+ * Gestión de tema visual: Sistema / Claro / Oscuro (default: Sistema)
+ * ========================================================================= */
 
-      const targetId = btn.getAttribute('data-tab');
-      document.querySelectorAll('.tab-content').forEach(sec => {
-        sec.classList.add('hidden');
-      });
-      const activeSection = document.getElementById(`tab-${targetId}`);
-      if (activeSection) activeSection.classList.remove('hidden');
+function getStoredThemePref() {
+  try {
+    const val = localStorage.getItem(THEME_STORAGE_KEY);
+    if (val === "system" || val === "light" || val === "dark") {
+      return val;
+    }
+  } catch (e) {}
+  return "system";
+}
+
+function resolveTheme(pref) {
+  if (pref === "light" || pref === "dark") return pref;
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  return prefersDark ? "dark" : "light";
+}
+
+function applyTheme(pref, persist = true) {
+  const valid = (pref === "light" || pref === "dark" || pref === "system") ? pref : "system";
+  const effective = resolveTheme(valid);
+  document.documentElement.setAttribute("data-theme-pref", valid);
+  document.documentElement.setAttribute("data-theme", effective);
+
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, valid);
+    } catch (e) {}
+  }
+
+  document.querySelectorAll(".theme-btn").forEach(btn => {
+    const isSelected = btn.getAttribute("data-theme-choice") === valid;
+    btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+  });
+}
+
+function initThemeSwitcher() {
+  const initialPref = getStoredThemePref();
+  applyTheme(initialPref, false);
+
+  document.querySelectorAll(".theme-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const choice = btn.getAttribute("data-theme-choice");
+      applyTheme(choice, true);
     });
   });
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onMediaChange = () => {
+      if (getStoredThemePref() === "system") {
+        applyTheme("system", false);
+      }
+    };
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", onMediaChange);
+    } else if (typeof mq.addListener === "function") {
+      mq.addListener(onMediaChange);
+    }
+  }
 }
 
-function initPresetSelector() {
-  const sel = document.getElementById('preset-selector');
-  if (!sel) return;
-  sel.innerHTML = Object.keys(PRESETS).map(k => `
-    <option value="${k}">${PRESETS[k].title} (${PRESETS[k].paperDate})</option>
-  `).join('');
+/* =========================================================================
+ * Conversor liviano LaTeX -> MathML nativo (sin librerías ni CDNs externos)
+ * ========================================================================= */
 
-  sel.addEventListener('change', (e) => {
-    const k = e.target.value;
-    currentDoc = JSON.parse(JSON.stringify(PRESETS[k]));
-    currentDoc.blocks = currentDoc.blocks.map(b => new Block(b));
-    selectedBlockId = null;
-    renderScanCanvas();
-    renderReconstructedDoc();
-    updateAuditInspector();
+const MATHML_NS = "http://www.w3.org/1998/Math/MathML";
+
+const LATEX_SYMBOLS = {
+  alpha: "\u03b1", beta: "\u03b2", gamma: "\u03b3", delta: "\u03b4",
+  epsilon: "\u03b5", varepsilon: "\u03b5", zeta: "\u03b6", eta: "\u03b7",
+  theta: "\u03b8", iota: "\u03b9", kappa: "\u03ba", lambda: "\u03bb",
+  mu: "\u03bc", nu: "\u03bd", xi: "\u03be", pi: "\u03c0", rho: "\u03c1",
+  sigma: "\u03c3", tau: "\u03c4", upsilon: "\u03c5", phi: "\u03c6",
+  varphi: "\u03c6", chi: "\u03c7", psi: "\u03c8", omega: "\u03c9",
+  Gamma: "\u0393", Delta: "\u0394", Theta: "\u0398", Lambda: "\u039b",
+  Xi: "\u039e", Pi: "\u03a0", Sigma: "\u03a3", Phi: "\u03a6",
+  Psi: "\u03a8", Omega: "\u03a9",
+  infty: "\u221e", partial: "\u2202", nabla: "\u2207"
+};
+
+const LATEX_OPERATORS = {
+  cdot: "\u00b7", times: "\u00d7", pm: "\u00b1", mp: "\u2213",
+  leq: "\u2264", le: "\u2264", geq: "\u2265", ge: "\u2265",
+  neq: "\u2260", ne: "\u2260", approx: "\u2248", equiv: "\u2261",
+  to: "\u2192", rightarrow: "\u2192", leftarrow: "\u2190",
+  sum: "\u2211", prod: "\u220f", int: "\u222b"
+};
+
+const LATEX_FUNCTIONS = new Set([
+  "log", "ln", "sin", "cos", "tan", "exp", "lim", "max", "min", "det", "arg"
+]);
+
+function mml(tag, text = null) {
+  const el = document.createElementNS(MATHML_NS, tag);
+  if (text !== null) el.textContent = text;
+  return el;
+}
+
+function tokenizeLatex(src) {
+  const tokens = [];
+  let i = 0;
+  while (i < src.length) {
+    const ch = src[i];
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+    if (ch === "\\") {
+      let j = i + 1;
+      if (j < src.length && /[a-zA-Z]/.test(src[j])) {
+        while (j < src.length && /[a-zA-Z]/.test(src[j])) j++;
+        tokens.push({ type: "cmd", value: src.slice(i + 1, j) });
+      } else if (j < src.length) {
+        tokens.push({ type: "cmd", value: src[j] });
+        j++;
+      }
+      i = j;
+      continue;
+    }
+    if (/[0-9]/.test(ch)) {
+      let j = i;
+      while (j < src.length && /[0-9.]/.test(src[j])) j++;
+      tokens.push({ type: "num", value: src.slice(i, j) });
+      i = j;
+      continue;
+    }
+    if (/[a-zA-Z]/.test(ch)) {
+      tokens.push({ type: "ident", value: ch });
+      i++;
+      continue;
+    }
+    tokens.push({ type: "punct", value: ch });
+    i++;
+  }
+  return tokens;
+}
+
+function latexToMathML(latexStr, displayMode = true) {
+  const tokens = tokenizeLatex(latexStr || "");
+  let pos = 0;
+
+  function peek() {
+    return tokens[pos] || null;
+  }
+
+  function next() {
+    return tokens[pos++] || null;
+  }
+
+  function parseGroup() {
+    const row = mml("mrow");
+    while (pos < tokens.length) {
+      const t = peek();
+      if (t.type === "punct" && t.value === "}") {
+        next();
+        break;
+      }
+      if (t.type === "cmd" && t.value === "right") {
+        break;
+      }
+      const node = parseScriptable();
+      if (node) row.appendChild(node);
+    }
+    return row.childNodes.length === 1 ? row.firstChild : row;
+  }
+
+  function parseAtom() {
+    const t = next();
+    if (!t) return mml("mrow");
+
+    if (t.type === "punct") {
+      if (t.value === "{") return parseGroup();
+      if (t.value === "-") return mml("mo", "\u2212");
+      return mml("mo", t.value);
+    }
+
+    if (t.type === "num") {
+      return mml("mn", t.value);
+    }
+
+    if (t.type === "ident") {
+      return mml("mi", t.value);
+    }
+
+    if (t.type === "cmd") {
+      const name = t.value;
+      if (name === "frac") {
+        const num = parseAtom();
+        const den = parseAtom();
+        const frac = mml("mfrac");
+        frac.appendChild(num);
+        frac.appendChild(den);
+        return frac;
+      }
+      if (name === "sqrt") {
+        const body = parseAtom();
+        const sq = mml("msqrt");
+        sq.appendChild(body);
+        return sq;
+      }
+      if (name === "left") {
+        const delimTok = next();
+        const openChar = delimTok ? (delimTok.value === "." ? "" : delimTok.value) : "(";
+        const inner = mml("mrow");
+        if (openChar) {
+          const moOpen = mml("mo", openChar);
+          moOpen.setAttribute("stretchy", "true");
+          inner.appendChild(moOpen);
+        }
+        while (pos < tokens.length) {
+          const p = peek();
+          if (p && p.type === "cmd" && p.value === "right") {
+            next();
+            const closeTok = next();
+            const closeChar = closeTok ? (closeTok.value === "." ? "" : closeTok.value) : ")";
+            if (closeChar) {
+              const moClose = mml("mo", closeChar);
+              moClose.setAttribute("stretchy", "true");
+              inner.appendChild(moClose);
+            }
+            break;
+          }
+          const node = parseScriptable();
+          if (node) inner.appendChild(node);
+        }
+        return inner;
+      }
+      if (LATEX_FUNCTIONS.has(name)) {
+        const fn = mml("mi", name);
+        fn.setAttribute("mathvariant", "normal");
+        return fn;
+      }
+      if (LATEX_SYMBOLS[name]) {
+        return mml("mi", LATEX_SYMBOLS[name]);
+      }
+      if (LATEX_OPERATORS[name]) {
+        const op = mml("mo", LATEX_OPERATORS[name]);
+        if (name === "sum" || name === "prod" || name === "int") {
+          op.setAttribute("largeop", "true");
+          op.dataset.bigOp = "1";
+        }
+        return op;
+      }
+      if (name === "text" || name === "mathrm") {
+        const grp = parseAtom();
+        return grp;
+      }
+      if (name === "," || name === ";" || name === " " || name === "quad") {
+        const sp = mml("mspace");
+        sp.setAttribute("width", name === "quad" ? "1em" : "0.22em");
+        return sp;
+      }
+      return mml("mi", name);
+    }
+
+    return mml("mrow");
+  }
+
+  function parseScriptable() {
+    let base = parseAtom();
+    let sub = null;
+    let sup = null;
+
+    while (pos < tokens.length) {
+      const t = peek();
+      if (t && t.type === "punct" && t.value === "_") {
+        next();
+        sub = parseAtom();
+      } else if (t && t.type === "punct" && t.value === "^") {
+        next();
+        sup = parseAtom();
+      } else {
+        break;
+      }
+    }
+
+    const isBigOp = base && base.dataset && base.dataset.bigOp === "1";
+    if (sub && sup) {
+      const el = mml(isBigOp && displayMode ? "munderover" : "msubsup");
+      el.appendChild(base);
+      el.appendChild(sub);
+      el.appendChild(sup);
+      return el;
+    }
+    if (sub) {
+      const el = mml(isBigOp && displayMode ? "munder" : "msub");
+      el.appendChild(base);
+      el.appendChild(sub);
+      return el;
+    }
+    if (sup) {
+      const el = mml(isBigOp && displayMode ? "mover" : "msup");
+      el.appendChild(base);
+      el.appendChild(sup);
+      return el;
+    }
+    return base;
+  }
+
+  const math = mml("math");
+  math.setAttribute("display", displayMode ? "block" : "inline");
+  const rootRow = mml("mrow");
+  while (pos < tokens.length) {
+    const node = parseScriptable();
+    if (node) rootRow.appendChild(node);
+  }
+  math.appendChild(rootRow);
+  return math;
+}
+
+/* =========================================================================
+ * Utilidades seguras de texto / formato
+ * ========================================================================= */
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function columnLabel(col) {
+  if (col === 0) return "ancho completo";
+  if (col === 1) return "col. izquierda";
+  if (col === 2) return "col. derecha";
+  return `col. ${col}`;
+}
+
+function formatTime(isoStr) {
+  try {
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return isoStr;
+    return d.toLocaleTimeString("es-AR", { hour12: false });
+  } catch (e) {
+    return isoStr;
+  }
+}
+
+function createShannonFigureSvg() {
+  return `
+    <svg viewBox="0 0 320 92" role="img" aria-label="Diagrama esquemático de sistema de comunicación">
+      <g fill="none" stroke="currentColor" stroke-width="1.2" font-family="Georgia, serif" font-size="9">
+        <rect x="6" y="18" width="54" height="32" />
+        <text x="33" y="32" text-anchor="middle" fill="currentColor" stroke="none">Info</text>
+        <text x="33" y="43" text-anchor="middle" fill="currentColor" stroke="none">Source</text>
+
+        <line x1="60" y1="34" x2="76" y2="34" />
+        <polygon points="76,34 71,31 71,37" fill="currentColor" />
+
+        <rect x="76" y="18" width="56" height="32" />
+        <text x="104" y="37" text-anchor="middle" fill="currentColor" stroke="none">Transmitter</text>
+
+        <line x1="132" y1="34" x2="152" y2="34" />
+        <polygon points="152,34 147,31 147,37" fill="currentColor" />
+
+        <rect x="152" y="25" width="18" height="18" />
+        <line x1="161" y1="62" x2="161" y2="43" />
+        <polygon points="161,43 158,48 164,48" fill="currentColor" />
+        <rect x="134" y="62" width="54" height="22" />
+        <text x="161" y="76" text-anchor="middle" fill="currentColor" stroke="none">Noise</text>
+
+        <line x1="170" y1="34" x2="190" y2="34" />
+        <polygon points="190,34 185,31 185,37" fill="currentColor" />
+
+        <rect x="190" y="18" width="52" height="32" />
+        <text x="216" y="37" text-anchor="middle" fill="currentColor" stroke="none">Receiver</text>
+
+        <line x1="242" y1="34" x2="258" y2="34" />
+        <polygon points="258,34 253,31 253,37" fill="currentColor" />
+
+        <rect x="258" y="18" width="56" height="32" />
+        <text x="286" y="37" text-anchor="middle" fill="currentColor" stroke="none">Destination</text>
+      </g>
+    </svg>
+  `;
+}
+
+/* =========================================================================
+ * Renderizado de vistas
+ * ========================================================================= */
+
+function renderAll() {
+  const orderedBlocks = LayoutAnalyzer.solveReadingOrder(currentDoc.blocks, PAGE_WIDTH);
+  renderSummary(orderedBlocks);
+  renderFacsimilePrintLayer(orderedBlocks);
+  renderScanOverlay(orderedBlocks);
+  renderReconstructedDoc(orderedBlocks);
+  renderAuditInspector(orderedBlocks);
+  renderExportPreview(orderedBlocks);
+}
+
+function renderSummary(orderedBlocks) {
+  const citationEl = document.getElementById("doc-citation");
+  if (citationEl) {
+    citationEl.textContent = `${currentDoc.title} — ${currentDoc.authors}`;
+  }
+
+  const totalBlocks = orderedBlocks.length;
+  const uncertainCount = orderedBlocks.filter(b => b.isUncertain).length;
+  const eqCount = orderedBlocks.filter(b => b.type === BlockType.EQUATION).length;
+  const meanConf = totalBlocks > 0
+    ? Math.round((orderedBlocks.reduce((acc, b) => acc + b.confidence, 0) / totalBlocks) * 100)
+    : 0;
+
+  const elTotal = document.getElementById("stat-total-blocks");
+  const elUncertain = document.getElementById("stat-uncertain-blocks");
+  const elEq = document.getElementById("stat-equations");
+  const elConf = document.getElementById("stat-mean-conf");
+
+  if (elTotal) elTotal.textContent = String(totalBlocks);
+  if (elEq) elEq.textContent = String(eqCount);
+  if (elUncertain) {
+    elUncertain.textContent = String(uncertainCount);
+    elUncertain.classList.toggle("metric-alert", uncertainCount > 0);
+  }
+  if (elConf) elConf.textContent = `${meanConf}\u00a0%`;
+}
+
+function renderFacsimilePrintLayer(orderedBlocks) {
+  const layer = document.getElementById("facsimile-print-layer");
+  if (!layer) return;
+  layer.innerHTML = "";
+
+  const header = document.createElement("div");
+  header.className = "fac-running-head";
+  header.innerHTML = `<span>${escapeHtml(currentDoc.runningHeadLeft)}</span><span>${escapeHtml(currentDoc.runningHeadRight)}</span>`;
+  layer.appendChild(header);
+
+  const originalPreset = PRESETS[currentPresetKey];
+  const origById = new Map(originalPreset.blocks.map(b => [b.id, b]));
+
+  orderedBlocks.forEach((b, idx) => {
+    const orig = origById.get(b.id) || b;
+    const [x, y, w, h] = b.bbox;
+    const region = document.createElement("div");
+    region.style.left = `${(x / PAGE_WIDTH) * 100}%`;
+    region.style.top = `${(y / PAGE_HEIGHT) * 100}%`;
+    region.style.width = `${(w / PAGE_WIDTH) * 100}%`;
+    region.style.height = `${(h / PAGE_HEIGHT) * 100}%`;
+
+    if (idx === 0 && b.type === BlockType.HEADING) {
+      region.className = "fac-region fac-region-title";
+      region.textContent = orig.content;
+    } else if (idx === 1 && b.column === 0) {
+      region.className = "fac-region fac-region-author";
+      region.textContent = orig.content;
+    } else if (b.type === BlockType.HEADING) {
+      region.className = "fac-region fac-region-heading";
+      region.textContent = orig.content;
+    } else if (b.type === BlockType.EQUATION) {
+      region.className = "fac-region fac-region-equation";
+      region.appendChild(latexToMathML(orig.latex || orig.content, true));
+    } else if (b.type === BlockType.FIGURE) {
+      region.className = "fac-region fac-region-figure";
+      region.innerHTML = `${createShannonFigureSvg()}<div>${escapeHtml(orig.content)}</div>`;
+    } else {
+      region.className = "fac-region fac-region-text";
+      const safe = escapeHtml(orig.content).replace(
+        /\[UNCERTAIN\]/g,
+        '<span class="fac-smudge">????</span>'
+      );
+      region.innerHTML = safe;
+    }
+
+    layer.appendChild(region);
   });
 }
 
-function renderScanCanvas() {
-  const container = document.getElementById('scan-overlay-container');
+function renderScanOverlay(orderedBlocks) {
+  const container = document.getElementById("scan-overlay-container");
   if (!container) return;
-  container.innerHTML = '';
-
-  const orderedBlocks = LayoutAnalyzer.solveReadingOrder(currentDoc.blocks, 800);
+  container.innerHTML = "";
 
   orderedBlocks.forEach(b => {
     const [x, y, w, h] = b.bbox;
-    const div = document.createElement('div');
-    
+    const btn = document.createElement("button");
+    btn.type = "button";
+
     let typeClass = "bbox-text";
     if (b.type === BlockType.HEADING) typeClass = "bbox-heading";
     if (b.type === BlockType.EQUATION) typeClass = "bbox-equation";
     if (b.type === BlockType.TABLE) typeClass = "bbox-table";
     if (b.type === BlockType.FIGURE) typeClass = "bbox-figure";
 
-    div.className = `bbox-overlay ${typeClass} ${b.id === selectedBlockId ? 'ring-2 ring-sky-400 bg-sky-400/20' : ''}`;
-    div.style.left = `${(x / 800) * 100}%`;
-    div.style.top = `${y}px`;
-    div.style.width = `${(w / 800) * 100}%`;
-    div.style.height = `${h}px`;
-    div.title = `[Order #${b.readingOrder}] ${b.type} (Conf: ${Math.round(b.confidence * 100)}%)`;
+    const classes = ["bbox-overlay", typeClass];
+    if (b.isUncertain) classes.push("is-uncertain");
+    if (b.id === selectedBlockId) classes.push("is-selected");
+    btn.className = classes.join(" ");
 
-    // Etiqueta de orden
-    div.innerHTML = `<span class="absolute -top-3 -left-1 bg-slate-900 text-[9px] px-1 font-mono text-sky-300 border border-slate-700 rounded shadow">#${b.readingOrder}</span>`;
+    btn.style.left = `${(x / PAGE_WIDTH) * 100}%`;
+    btn.style.top = `${(y / PAGE_HEIGHT) * 100}%`;
+    btn.style.width = `${(w / PAGE_WIDTH) * 100}%`;
+    btn.style.height = `${(h / PAGE_HEIGHT) * 100}%`;
 
-    div.addEventListener('click', () => {
+    const confPct = Math.round(b.confidence * 100);
+    btn.title = `#${b.readingOrder} ${b.type} (${confPct} %)`;
+    btn.setAttribute("aria-label", `Bloque ${b.readingOrder}, ${b.type}, confianza ${confPct} por ciento`);
+    btn.setAttribute("aria-pressed", b.id === selectedBlockId ? "true" : "false");
+
+    const tag = document.createElement("span");
+    tag.className = "bbox-order-tag";
+    tag.textContent = String(b.readingOrder);
+    btn.appendChild(tag);
+
+    btn.addEventListener("click", () => {
       selectBlock(b.id);
     });
 
-    container.appendChild(div);
+    container.appendChild(btn);
   });
 }
 
-function renderReconstructedDoc() {
-  const container = document.getElementById('reconstructed-content');
+function renderReconstructedDoc(orderedBlocks) {
+  const container = document.getElementById("reconstructed-content");
   if (!container) return;
-  container.innerHTML = '';
+  container.innerHTML = "";
 
-  const orderedBlocks = LayoutAnalyzer.solveReadingOrder(currentDoc.blocks, 800);
+  orderedBlocks.forEach((b, idx) => {
+    const article = document.createElement("article");
+    article.className = `doc-block${b.id === selectedBlockId ? " is-selected" : ""}`;
+    article.setAttribute("data-id", b.id);
+    article.setAttribute("tabindex", "0");
 
-  // KPIs
-  const totalBlocks = orderedBlocks.length;
-  const uncertainCount = orderedBlocks.filter(b => b.isUncertain).length;
-  const eqCount = orderedBlocks.filter(b => b.type === BlockType.EQUATION).length;
-  const meanConf = Math.round((orderedBlocks.reduce((acc, b) => acc + b.confidence, 0) / totalBlocks) * 100);
-
-  document.getElementById('stat-total-blocks').textContent = totalBlocks;
-  document.getElementById('stat-uncertain-blocks').textContent = uncertainCount;
-  document.getElementById('stat-equations').textContent = eqCount;
-  document.getElementById('stat-mean-conf').textContent = `${meanConf} %`;
-
-  orderedBlocks.forEach(b => {
-    const blkDiv = document.createElement('div');
-    blkDiv.className = `p-3 rounded border transition-all cursor-pointer ${b.id === selectedBlockId ? 'bg-sky-950/40 border-sky-400 ring-1 ring-sky-400' : 'bg-slate-900/40 border-slate-800 hover:border-slate-700'}`;
-    blkDiv.setAttribute('data-id', b.id);
-
-    let badgeClass = "badge-high-conf";
-    let badgeText = `${Math.round(b.confidence * 100)}% Conf`;
+    const wasCorrected = b.provenance.some(p => p.operation === Operation.HUMAN_CORRECTED);
+    let statusClass = "block-status";
+    let statusText = `${Math.round(b.confidence * 100)}\u00a0%`;
     if (b.isUncertain) {
-      badgeClass = "badge-uncertain";
-      badgeText = "INCERTIDUMBRE";
+      statusClass += " is-uncertain";
+      statusText = `[UNCERTAIN · ${Math.round(b.confidence * 100)}\u00a0%]`;
+    } else if (wasCorrected) {
+      statusClass += " is-corrected";
+      statusText = `CORREGIDO · 100\u00a0%`;
     }
 
-    let innerContent = "";
+    const meta = document.createElement("div");
+    meta.className = "block-meta";
+    meta.innerHTML = `<span>#${b.readingOrder} · ${escapeHtml(b.type)} · ${escapeHtml(columnLabel(b.column))}</span><span class="${statusClass}">${escapeHtml(statusText)}</span>`;
+    article.appendChild(meta);
+
     if (b.type === BlockType.HEADING) {
-      innerContent = `<h3 class="text-base font-bold text-white font-serif">${b.content}</h3>`;
+      const h = document.createElement("h3");
+      h.className = `block-heading${idx === 0 ? " is-doc-title" : ""}`;
+      h.textContent = b.content;
+      article.appendChild(h);
     } else if (b.type === BlockType.EQUATION) {
-      innerContent = `<div class="py-2 text-center text-amber-300 font-mono katex-render" data-latex="${b.latex || b.content}">$$${b.latex || b.content}$$</div>`;
+      const eqBox = document.createElement("div");
+      eqBox.className = "block-equation";
+      eqBox.title = `LaTeX: ${b.latex || b.content}`;
+      eqBox.appendChild(latexToMathML(b.latex || b.content, true));
+      article.appendChild(eqBox);
     } else if (b.type === BlockType.FIGURE) {
-      innerContent = `<div class="p-3 bg-slate-950 rounded border border-slate-800 text-xs italic text-rose-300 text-center"><i class="fa-solid fa-image mr-1"></i> ${b.content}</div>`;
+      const fig = document.createElement("div");
+      fig.className = "block-figure";
+      fig.textContent = b.content;
+      article.appendChild(fig);
     } else {
-      let textFormatted = b.content;
-      if (b.isUncertain) {
-        textFormatted = textFormatted.replace(/\[UNCERTAIN\]/g, `<span class="bg-amber-500/20 text-amber-300 px-1 border border-amber-500/40 rounded font-mono font-bold">[INCERTEZA OCR]</span>`);
+      const p = document.createElement("p");
+      p.className = "block-paragraph";
+      const escaped = escapeHtml(b.content);
+      if (b.isUncertain || b.content.includes("[UNCERTAIN]")) {
+        p.innerHTML = escaped.replace(
+          /\[UNCERTAIN\]/g,
+          '<span class="uncertain-token">[UNCERTAIN]</span>'
+        );
+      } else {
+        p.textContent = b.content;
       }
-      innerContent = `<p class="text-xs text-slate-300 leading-relaxed font-serif">${textFormatted}</p>`;
+      article.appendChild(p);
     }
 
-    blkDiv.innerHTML = `
-      <div class="flex justify-between items-center mb-1 text-[10px] font-mono text-slate-500 border-b border-slate-800/60 pb-1">
-        <span>#${b.readingOrder} • ${b.type}</span>
-        <span class="px-1.5 py-0.2 rounded font-bold ${badgeClass}">${badgeText}</span>
-      </div>
-      ${innerContent}
-    `;
-
-    blkDiv.addEventListener('click', () => {
-      selectBlock(b.id);
+    article.addEventListener("click", () => selectBlock(b.id));
+    article.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectBlock(b.id);
+      }
     });
 
-    container.appendChild(blkDiv);
+    container.appendChild(article);
   });
-
-  // Renderizar KaTeX
-  if (window.renderMathInElement) {
-    window.renderMathInElement(container, {
-      delimiters: [
-        { left: '$$', right: '$$', display: true },
-        { left: '$', right: '$', display: false }
-      ]
-    });
-  }
 }
 
-function selectBlock(blockId) {
-  selectedBlockId = blockId;
-  renderScanCanvas();
-  renderReconstructedDoc();
-  updateAuditInspector();
-}
-
-function updateAuditInspector() {
-  const block = currentDoc.blocks.find(b => b.id === selectedBlockId);
-  const container = document.getElementById('inspector-content');
+function renderAuditInspector(orderedBlocks) {
+  const container = document.getElementById("inspector-content");
   if (!container) return;
 
+  const block = orderedBlocks.find(b => b.id === selectedBlockId);
   if (!block) {
-    container.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Seleccioná cualquier bloque en el escaneo o en la edición reconstruida para auditar su proveniencia forense.</div>`;
+    container.innerHTML = `<p class="section-note">Seleccioná un bloque en el facsímil o en la transcripción para inspeccionar su trazabilidad.</p>`;
     return;
   }
 
-  let provHistoryHtml = block.provenance.map(p => `
-    <li class="border-l-2 border-sky-500 pl-3 py-1 space-y-0.5 text-xs">
-      <div class="flex justify-between text-slate-400 font-mono text-[10px]">
-        <span>${p.operation}</span>
-        <span>${new Date(p.timestamp).toLocaleTimeString()}</span>
-      </div>
-      <div class="text-slate-200">${p.notes}</div>
-    </li>
-  `).join('');
+  const lastOp = block.provenance[block.provenance.length - 1]?.operation || Operation.OBSERVED;
+  const statusLabel = block.isUncertain ? "UNCERTAIN" : lastOp;
+  const confPct = `${Math.round(block.confidence * 100)}\u00a0%`;
+  const bboxStr = `[${block.bbox.join(", ")}]`;
+  const isEq = block.type === BlockType.EQUATION;
+
+  const rowsHtml = block.provenance.map((p, i) => `
+    <tr>
+      <td class="col-nowrap">${i + 1}</td>
+      <td class="col-nowrap">${escapeHtml(p.operation)}</td>
+      <td class="col-nowrap">${escapeHtml(formatTime(p.timestamp))}</td>
+      <td>${escapeHtml(p.notes)}</td>
+    </tr>
+  `).join("");
 
   container.innerHTML = `
-    <div class="space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-        <span class="text-xs font-bold text-sky-400 font-mono">${block.id} (#${block.readingOrder})</span>
-        <span class="text-xs px-2 py-0.5 rounded ${block.isUncertain ? 'badge-uncertain' : 'badge-high-conf'} font-bold">
-          ${Math.round(block.confidence * 100)}% Confianza
-        </span>
-      </div>
+    <div class="inspector-pane">
+      <dl class="meta-dl">
+        <div><dt>ID de bloque</dt><dd>${escapeHtml(block.id)}</dd></div>
+        <div><dt>Orden de lectura</dt><dd>#${block.readingOrder}</dd></div>
+        <div><dt>Tipo / Columna</dt><dd>${escapeHtml(block.type)} · ${escapeHtml(columnLabel(block.column))}</dd></div>
+        <div><dt>BBox [x, y, w, h]</dt><dd>${escapeHtml(bboxStr)}</dd></div>
+        <div><dt>Confianza</dt><dd>${escapeHtml(confPct)}</dd></div>
+        <div><dt>Estado</dt><dd class="${block.isUncertain ? "is-uncertain" : ""}">${escapeHtml(statusLabel)}</dd></div>
+      </dl>
 
-      <div class="text-xs space-y-1">
-        <label class="text-slate-400 block font-bold">Contenido Reconocido:</label>
-        <textarea id="edit-content-input" rows="4" class="w-full text-xs font-serif bg-slate-900 border border-slate-700 rounded p-2 text-white">${block.content}</textarea>
-      </div>
+      <form id="block-edit-form" class="edit-form">
+        <div class="field-group">
+          <label for="edit-content-input">${isEq ? "Expresión LaTeX del bloque:" : "Texto reconocido del bloque:"}</label>
+          <textarea id="edit-content-input" rows="4" class="${isEq ? "is-mono" : ""}">${escapeHtml(isEq ? (block.latex || block.content) : block.content)}</textarea>
+        </div>
 
-      <div class="flex justify-end">
-        <button id="apply-correction-btn" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded text-xs font-semibold flex items-center gap-1.5 shadow">
-          <i class="fa-solid fa-stamp"></i> Registrar Corrección Forense
-        </button>
-      </div>
+        <div class="field-group">
+          <label for="edit-note-input">Nota de revisión (opcional):</label>
+          <input id="edit-note-input" type="text" placeholder="Ej.: cotejado contra edición original (Lichtäther)">
+        </div>
 
-      <div class="pt-2 border-t border-slate-800 space-y-2">
-        <label class="text-xs text-slate-400 block font-bold uppercase tracking-wider">Historial Inmutable de Provenance:</label>
-        <ul class="space-y-2">
-          ${provHistoryHtml}
-        </ul>
+        <div class="form-actions">
+          <button type="submit" id="apply-correction-btn" class="btn btn-primary">Registrar corrección</button>
+          <span id="correction-feedback" class="feedback-msg" role="status">${escapeHtml(lastActionFeedback)}</span>
+        </div>
+      </form>
+    </div>
+
+    <div class="inspector-pane">
+      <h3 class="subhead">Historial inmutable de provenance (${block.provenance.length} ${block.provenance.length === 1 ? "registro" : "registros"})</h3>
+      <div class="table-scroll">
+        <table class="prov-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Operación</th>
+              <th>Hora</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
       </div>
     </div>
   `;
 
-  document.getElementById('apply-correction-btn')?.addEventListener('click', () => {
-    const newText = document.getElementById('edit-content-input').value;
-    block.addCorrection(newText, "Corrección validada por experto en transcripción histórica");
-    renderScanCanvas();
-    renderReconstructedDoc();
-    updateAuditInspector();
-  });
+  const form = document.getElementById("block-edit-form");
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const textEl = document.getElementById("edit-content-input");
+      const noteEl = document.getElementById("edit-note-input");
+      const newText = textEl ? textEl.value : "";
+      const note = (noteEl && noteEl.value.trim())
+        ? noteEl.value.trim()
+        : "Corrección validada por revisor humano";
+
+      block.addCorrection(newText, note);
+      lastActionFeedback = `Corrección registrada en ${block.id} (${formatTime(new Date().toISOString())}).`;
+      renderAll();
+    });
+  }
 }
 
-function attachEventListeners() {
-  document.getElementById('export-latex-btn')?.addEventListener('click', exportLatex);
-  document.getElementById('export-json-btn')?.addEventListener('click', exportJson);
-  document.getElementById('export-md-btn')?.addEventListener('click', exportMarkdown);
+function getExportData(format, orderedBlocks) {
+  if (format === "json") {
+    const payload = {
+      id: currentDoc.id,
+      title: currentDoc.title,
+      authors: currentDoc.authors,
+      paperDate: currentDoc.paperDate,
+      pageSize: [PAGE_WIDTH, PAGE_HEIGHT],
+      blocks: orderedBlocks
+    };
+    return {
+      filename: `${currentDoc.id}_model.json`,
+      mime: "application/json",
+      content: JSON.stringify(payload, null, 2)
+    };
+  }
+  if (format === "markdown") {
+    return {
+      filename: `${currentDoc.id}.md`,
+      mime: "text/markdown",
+      content: Exporter.toMarkdown(currentDoc.title, currentDoc.authors, orderedBlocks)
+    };
+  }
+  return {
+    filename: `${currentDoc.id}.tex`,
+    mime: "text/x-tex",
+    content: Exporter.toLaTeX(currentDoc.title, currentDoc.authors, orderedBlocks)
+  };
 }
 
-function exportLatex() {
-  const tex = Exporter.toLaTeX(currentDoc.title, currentDoc.authors, currentDoc.blocks);
-  downloadFile(`${currentDoc.id}.tex`, 'text/x-tex', tex);
+function renderExportPreview(orderedBlocks) {
+  const pre = document.getElementById("export-preview");
+  if (!pre) return;
+  const out = getExportData(activeExportFormat, orderedBlocks);
+  pre.textContent = out.content;
 }
 
-function exportJson() {
-  const jsonStr = JSON.stringify(currentDoc, null, 2);
-  downloadFile(`${currentDoc.id}_model.json`, 'application/json', jsonStr);
-}
+/* =========================================================================
+ * Interacciones y exportación
+ * ========================================================================= */
 
-function exportMarkdown() {
-  const md = Exporter.toMarkdown(currentDoc.title, currentDoc.authors, currentDoc.blocks);
-  downloadFile(`${currentDoc.id}.md`, 'text/markdown', md);
+function selectBlock(blockId) {
+  selectedBlockId = blockId;
+  lastActionFeedback = "";
+  renderAll();
 }
 
 function downloadFile(filename, mime, content) {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
   a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
 }
+
+function triggerExport(format) {
+  const orderedBlocks = LayoutAnalyzer.solveReadingOrder(currentDoc.blocks, PAGE_WIDTH);
+  const out = getExportData(format, orderedBlocks);
+  downloadFile(out.filename, out.mime, out.content);
+}
+
+function initPresetSelector() {
+  const sel = document.getElementById("preset-selector");
+  if (!sel) return;
+  sel.innerHTML = Object.keys(PRESETS).map(k =>
+    `<option value="${escapeHtml(k)}">${escapeHtml(PRESETS[k].title)} (${escapeHtml(PRESETS[k].paperDate)})</option>`
+  ).join("");
+  sel.value = currentPresetKey;
+
+  sel.addEventListener("change", (e) => {
+    currentPresetKey = e.target.value;
+    currentDoc = buildDocFromPreset(currentPresetKey);
+    selectedBlockId = pickDefaultBlockId(currentDoc.blocks);
+    lastActionFeedback = "";
+    renderAll();
+  });
+}
+
+function attachEventListeners() {
+  document.getElementById("reset-doc-btn")?.addEventListener("click", () => {
+    currentDoc = buildDocFromPreset(currentPresetKey);
+    selectedBlockId = pickDefaultBlockId(currentDoc.blocks);
+    lastActionFeedback = "Documento restaurado a su estado inicial.";
+    renderAll();
+  });
+
+  document.getElementById("export-latex-btn")?.addEventListener("click", () => triggerExport("latex"));
+  document.getElementById("export-json-btn")?.addEventListener("click", () => triggerExport("json"));
+  document.getElementById("export-md-btn")?.addEventListener("click", () => triggerExport("markdown"));
+  document.getElementById("download-active-export-btn")?.addEventListener("click", () => triggerExport(activeExportFormat));
+
+  const copyBtn = document.getElementById("copy-export-btn");
+  copyBtn?.addEventListener("click", async () => {
+    const orderedBlocks = LayoutAnalyzer.solveReadingOrder(currentDoc.blocks, PAGE_WIDTH);
+    const out = getExportData(activeExportFormat, orderedBlocks);
+    try {
+      await navigator.clipboard.writeText(out.content);
+      copyBtn.textContent = "Copiado";
+      setTimeout(() => { copyBtn.textContent = "Copiar salida"; }, 1600);
+    } catch (e) {
+      copyBtn.textContent = "No disponible";
+      setTimeout(() => { copyBtn.textContent = "Copiar salida"; }, 1600);
+    }
+  });
+
+  document.querySelectorAll(".format-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeExportFormat = btn.getAttribute("data-format") || "latex";
+      document.querySelectorAll(".format-btn").forEach(b => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      const orderedBlocks = LayoutAnalyzer.solveReadingOrder(currentDoc.blocks, PAGE_WIDTH);
+      renderExportPreview(orderedBlocks);
+    });
+  });
+
+  const sheet = document.getElementById("paper-sheet");
+  const toggleBoxes = document.getElementById("toggle-boxes");
+  const toggleOrder = document.getElementById("toggle-order");
+
+  toggleBoxes?.addEventListener("change", () => {
+    sheet?.classList.toggle("hide-boxes", !toggleBoxes.checked);
+  });
+
+  toggleOrder?.addEventListener("change", () => {
+    sheet?.classList.toggle("hide-order", !toggleOrder.checked);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initThemeSwitcher();
+  initPresetSelector();
+  attachEventListeners();
+  renderAll();
+});

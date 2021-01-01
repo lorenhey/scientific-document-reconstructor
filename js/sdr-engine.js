@@ -1,6 +1,6 @@
 /**
- * sdr-engine.js - Motor de Reconstrucción de Documentos Científicos (SDR)
- * Modela estructuras lógicas, análisis de columnas, trazabilidad/provenance,
+ * sdr-engine.js - Motor de reconstrucción de documentos científicos (SDR)
+ * Modela bloques lógicos, orden de lectura en columnas, provenance inmutable,
  * incertidumbre explícita y exportación a LaTeX / JSON / Markdown.
  */
 
@@ -27,7 +27,7 @@ class Block {
     this.type = type || BlockType.TEXT;
     this.content = content || "";
     this.latex = latex;
-    this.bbox = bbox; // [x, y, width, height] en % o px
+    this.bbox = bbox; // [x, y, width, height] en coordenadas de página (px)
     this.confidence = Number(confidence);
     this.column = column;
     this.readingOrder = 0;
@@ -36,15 +36,18 @@ class Block {
       {
         operation: Operation.OBSERVED,
         timestamp: new Date().toISOString(),
-        notes: `Extracción inicial OCR (Confianza: ${Math.round(this.confidence * 100)}%)`
+        notes: `Extracción inicial OCR (confianza: ${Math.round(this.confidence * 100)}\u00a0%)`
       }
     ];
   }
 
   addCorrection(newContent, notes = "Corrección manual por revisor humano") {
     this.content = newContent;
-    this.isUncertain = false;
-    this.confidence = 1.0;
+    if (this.type === BlockType.EQUATION) {
+      this.latex = newContent;
+    }
+    this.isUncertain = newContent.includes("[UNCERTAIN]");
+    this.confidence = this.isUncertain ? Math.min(this.confidence, 0.84) : 1.0;
     this.provenance.push({
       operation: Operation.HUMAN_CORRECTED,
       timestamp: new Date().toISOString(),
@@ -55,20 +58,21 @@ class Block {
 
 class LayoutAnalyzer {
   /**
-   * Ordena los bloques según el orden de lectura humano (Reading Order)
-   * Detecta bloques a todo lo ancho (título, abstract) y columnas (izq/der).
+   * Ordena los bloques según el orden canónico de lectura:
+   * encabezados a ancho completo/centrados -> columna izquierda -> columna derecha -> bloques inferiores.
    */
   static solveReadingOrder(blocks, pageWidth = 800) {
     const xMid = pageWidth / 2;
 
-    // Clasificar bloques
     const fullWidth = [];
     const colLeft = [];
     const colRight = [];
 
     blocks.forEach(b => {
-      const [x, y, w, h] = b.bbox;
-      if (w > pageWidth * 0.65) {
+      const [x, , w] = b.bbox;
+      const crossesCenter = x < xMid && (x + w) > xMid;
+      if (w > pageWidth * 0.65 || crossesCenter) {
+        b.column = 0;
         fullWidth.push(b);
       } else if (x + w / 2 < xMid) {
         b.column = 1;
@@ -79,35 +83,34 @@ class LayoutAnalyzer {
       }
     });
 
-    // Ordenar verticalmente cada grupo
     fullWidth.sort((a, b) => a.bbox[1] - b.bbox[1]);
     colLeft.sort((a, b) => a.bbox[1] - b.bbox[1]);
     colRight.sort((a, b) => a.bbox[1] - b.bbox[1]);
 
-    // Combinar en orden canónico
     const ordered = [];
     let orderIndex = 1;
 
-    // Encabezados / títulos superiores
-    const topHeaders = fullWidth.filter(b => b.bbox[1] < (colLeft[0]?.bbox[1] || 9999));
+    const firstColY = Math.min(
+      colLeft.length > 0 ? colLeft[0].bbox[1] : Infinity,
+      colRight.length > 0 ? colRight[0].bbox[1] : Infinity
+    );
+
+    const topHeaders = fullWidth.filter(b => b.bbox[1] < firstColY);
     topHeaders.forEach(b => {
       b.readingOrder = orderIndex++;
       ordered.push(b);
     });
 
-    // Columna izquierda
     colLeft.forEach(b => {
       b.readingOrder = orderIndex++;
       ordered.push(b);
     });
 
-    // Columna derecha
     colRight.forEach(b => {
       b.readingOrder = orderIndex++;
       ordered.push(b);
     });
 
-    // Elementos a todo lo ancho inferiores (tablas, figuras finales, referencias)
     const bottomFull = fullWidth.filter(b => !topHeaders.includes(b));
     bottomFull.forEach(b => {
       b.readingOrder = orderIndex++;
@@ -120,7 +123,7 @@ class LayoutAnalyzer {
 
 class Exporter {
   /**
-   * Exporta a documento LaTeX limpio y estructurado
+   * Exporta a documento LaTeX compilable.
    */
   static toLaTeX(docTitle, authors, blocks) {
     let tex = `\\documentclass[11pt,a4paper]{article}\n`;
@@ -147,7 +150,7 @@ class Exporter {
   }
 
   /**
-   * Exporta a Markdown semántico
+   * Exporta a Markdown estructurado.
    */
   static toMarkdown(docTitle, authors, blocks) {
     let md = `# ${docTitle}\n\n*${authors}*\n\n---\n\n`;
@@ -166,7 +169,7 @@ class Exporter {
   }
 }
 
-// Exportación compatible Node y Browser
+// Exportación compatible con Node.js y navegador
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { BlockType, Operation, Block, LayoutAnalyzer, Exporter };
 }
