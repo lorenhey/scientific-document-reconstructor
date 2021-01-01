@@ -1,49 +1,52 @@
-# SCIENTIFIC DOCUMENT RECONSTRUCTOR (v2.0.0)
+# scientific-document-reconstructor
 
-[![GitHub Pages Deployment](https://img.shields.io/badge/GitHub%20Pages-Live%20v2.0.0-emerald)](https://lorenhey.github.io/scientific-document-reconstructor/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Standards: LaTeX / KaTeX / Provenance](https://img.shields.io/badge/Standards-LaTeX%20%7C%20KaTeX%20%7C%20Provenance-amber.svg)](https://lorenhey.github.io/scientific-document-reconstructor/)
+Sistema de reconstrucción estructural de documentos científicos escaneados en ediciones digitales auditables, con incertidumbre explícita (`[UNCERTAIN]` / `UNRESOLVED`), registro inmutable de *provenance* y exportación a LaTeX, JSON, HTML y Markdown.
 
-> *A scanned scientific paper is not a document. It is a photograph of one.*  
-> **Scientific Document Reconstructor (SDR)** es un sistema de ingeniería y arqueología documental para transformar páginas escaneadas en ediciones digitales estructuradas, semánticamente íntegras y forensemente auditables.
+Sitio web estático (GitHub Pages): [https://lorenhey.github.io/scientific-document-reconstructor/](https://lorenhey.github.io/scientific-document-reconstructor/)
 
-🔗 **Mesa de Reconstrucción Interactiva:** [https://lorenhey.github.io/scientific-document-reconstructor/](https://lorenhey.github.io/scientific-document-reconstructor/)
+## Alcance y componentes
 
----
+El repositorio contiene dos componentes complementarios:
 
-## 🔬 Capacidades Principales (v2.0.0)
+1. **Paquete Python y CLI (`sdr`)**: procesa archivos PDF en disco mediante ingesta (`pdfplumber` / `pdf2image`), análisis de layout (`opencv` + heurísticas), OCR de texto (`pytesseract`), extracción matemática básica sobre capa de texto embebida, validación, exportación (`latex`, `json`, `html`) e interfaz local de revisión (`FastAPI`).
+2. **Demostración web estática (`index.html`, `css/style.css`, `js/sdr-engine.js`, `js/app.js`)**: aplicación 100 % autónoma sin frameworks ni CDNs externos. Ejecuta en el navegador el modelo de bloques, la resolución del orden de lectura en columnas, el renderizado matemático mediante MathML nativo, la revisión humana con historial *append-only* de *provenance*, la exportación en vivo a `.tex`, `.json` y `.md`, y selector de tema `Sistema / Claro / Oscuro`.
 
-1. **Recuperación Estructural & Orden Canónico de Lectura (Reading Order):**
-   * Descompone la página en bloques topológicos (títulos, encabezados, párrafos a dos columnas, figuras y tablas).
-   * Algoritmo de ordenación de flujo de lectura que reensambla columnas independientes sin mezclar líneas adyacentes.
+## Capacidades principales
 
-2. **Integridad Matemática & Fórmulas en LaTeX:**
-   * Reconoce y reconstruye ecuaciones en línea y en bloque numerado con renderizado tipográfico en KaTeX y exportación a LaTeX nativo (\begin{equation} ... \end{equation}).
+- **Orden canónico de lectura**: separa encabezados a ancho completo o centrados, columna izquierda, columna derecha y bloques inferiores para evitar el entrelazado de líneas entre columnas.
+- **Incertidumbre explícita**: los fragmentos por debajo del umbral de confianza o no resolubles se marcan como `[UNCERTAIN]` (web) o `UNRESOLVED` (Python) vinculados a su caja de coordenadas (`bbox`).
+- **Trazabilidad inmutable (*provenance*)**: cada corrección humana se agrega al historial del bloque (`OBSERVED` -> `HUMAN_CORRECTED` / `CORRECTED`) sin sobrescribir la observación inicial.
+- **Exportación multiformato**:
+  - Web estática: `.tex`, `.json` y `.md` (con vista previa en vivo y descarga).
+  - CLI Python: `latex`, `json` y `html`.
 
-3. **Incertidumbre Explícita vs Alucinación Silenciosa:**
-   * Cuando un carácter, palabra o símbolo matemático no alcanza el umbral de certeza (< 85%), SDR lo marca formalmente como [UNCERTAIN] en lugar de alucinar un texto inventado.
+## Uso desde Python (CLI)
 
-4. **Trazabilidad Forense & Auditoría Inmutable (Provenance):**
-   * Cada bloque mantiene un enlace bidireccional exacto con su *Bounding Box* en las coordenadas del escaneo original.
-   * Cualquier corrección o edición humana no destruye la salida de la máquina: se registra cronológicamente en una cadena inmutable de operaciones (OBSERVED -> NORMALIZED -> HUMAN_CORRECTED).
+```bash
+pip install -e .
 
-5. **Exportación Multiformato:**
-   * Exportación instantánea a documento compilable de **LaTeX** (.tex), modelo **JSON** estructurado y **Markdown** semántico.
+sdr inspect documento.pdf
+sdr reconstruct documento.pdf
+sdr validate documento.pdf.sdr
+sdr export documento.pdf.sdr --format latex   # también: json | html
+sdr review documento.pdf.sdr --port 8000
+```
 
----
+## Pruebas
 
-## 🧪 Pruebas Unitarias
-
-`ash
-# Tests de la suite JavaScript / Web
-node tests/test_sdr_engine.js
-
-# Tests del motor Python
+```bash
+# Suite del paquete Python
 pytest
-`
 
----
+# Suite del motor JavaScript (requiere Node.js)
+node tests/test_sdr_engine.js
+```
 
-## 📄 Licencia
+## Licencia y dominio público
 
-Código abierto bajo licencia [MIT](LICENSE). Desarrollado por **Lorenzo Perez** ([@lorenhey](https://github.com/lorenhey)).
+La obra original de este repositorio (código fuente Python y JavaScript, interfaz web estática, pruebas y documentación) se dedica al **Dominio Público — [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)**; el texto legal completo figura en [LICENSE](LICENSE).
+
+Aclaraciones sobre terceros:
+- La interfaz web estática no utiliza CDNs, fuentes externas ni bibliotecas de terceros.
+- Las dependencias externas de Python declaradas en `pyproject.toml` y `requirements.txt` (como `pydantic`, `opencv-python-headless`, `pdfplumber`, `pytesseract`, `fastapi`, etc.) conservan sus licencias originales.
+- Los breves fragmentos bibliográficos históricos usados como datos de demostración en `js/app.js` (A. Einstein, 1905; C. E. Shannon, 1948) se citan con atribución explícita a sus publicaciones originales.
