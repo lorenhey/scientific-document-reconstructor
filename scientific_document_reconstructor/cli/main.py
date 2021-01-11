@@ -1,3 +1,5 @@
+"""Interfaz de línea de comandos (sdr) para scientific-document-reconstructor. / Command-line interface (sdr) for scientific-document-reconstructor."""
+
 import typer
 import os
 from typing import Optional
@@ -8,12 +10,12 @@ from ..pipeline.ocr_text import TextRecognizer
 from ..exporters.latex import LatexExporter
 from rich.console import Console
 
-app = typer.Typer(help="Scientific Document Reconstructor CLI")
+app = typer.Typer(help="CLI de Scientific Document Reconstructor / Scientific Document Reconstructor CLI")
 console = Console()
 
 @app.command()
 def inspect(pdf_path: str):
-    """Inspects a PDF and prints basic metadata."""
+    """Inspecciona un PDF e imprime metadatos básicos. / Inspects a PDF and prints basic metadata."""
     console.print(f"[bold green]Inspecting {pdf_path}[/bold green]")
     import pdfplumber
     try:
@@ -25,7 +27,7 @@ def inspect(pdf_path: str):
 
 @app.command()
 def reconstruct(pdf_path: str, profile: str = "default", project_dir: Optional[str] = None):
-    """Reconstructs a document from a PDF scan."""
+    """Reconstruye un documento a partir de un PDF escaneado. / Reconstructs a document from a PDF scan."""
     if project_dir_ := project_dir:
         out_dir = project_dir_
     else:
@@ -56,7 +58,7 @@ def reconstruct(pdf_path: str, profile: str = "default", project_dir: Optional[s
 
 @app.command()
 def export(project_dir: str, format: str = "latex"):
-    """Exports a reconstructed project to a specific format."""
+    """Exporta un proyecto reconstruido a un formato específico. / Exports a reconstructed project to a specific format."""
     manager = PipelineManager(project_dir)
     manager.load_project()
     
@@ -82,7 +84,7 @@ def export(project_dir: str, format: str = "latex"):
 
 @app.command()
 def review(project_dir: str, port: int = 8000):
-    """Launch the local human review interface."""
+    """Inicia la interfaz web local de revisión humana. / Launch the local human review interface."""
     import uvicorn
     import os
     console.print(f"[bold green]Starting review server on port {port}...[/bold green]")
@@ -91,7 +93,7 @@ def review(project_dir: str, port: int = 8000):
 
 @app.command()
 def validate(project_dir: str):
-    """Generates a final validation report for a project."""
+    """Genera un informe final de validación para un proyecto. / Generates a final validation report for a project."""
     manager = PipelineManager(project_dir)
     manager.load_project()
     from ..pipeline.validation import Validator

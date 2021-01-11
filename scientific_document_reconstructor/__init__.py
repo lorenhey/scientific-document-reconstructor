@@ -1,3 +1,5 @@
+"""Reconstrucción estructural de documentos científicos (CLI y biblioteca). / Scientific Document Reconstructor (CLI and library)."""
+
 from typing import Optional
 from .pipeline.manager import PipelineManager
 from .pipeline.ingestion import IngestionPipeline
@@ -33,7 +35,7 @@ class Project:
             raise ValueError(f"Format {format} not supported.")
 
 def reconstruct(pdf_path: str, project_dir: Optional[str] = None) -> Project:
-    """High-level Python API for SDR."""
+    """API de alto nivel en Python para SDR. / High-level Python API for SDR."""
     if project_dir is None:
         project_dir = pdf_path + ".sdr"
         

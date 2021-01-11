@@ -7,6 +7,231 @@
 const PAGE_WIDTH = 800;
 const PAGE_HEIGHT = 520;
 const THEME_STORAGE_KEY = "sdr-theme";
+const LANG_STORAGE_KEY = "sdr-lang";
+
+const I18N = {
+  es: {
+    page_title: "scientific-document-reconstructor — Edición estructural y trazabilidad documental",
+    meta_note: "Herramienta de reconstrucción documental · Python CLI + demostración web estática",
+    lang_label: "Idioma:",
+    theme_label: "Tema:",
+    theme_system: "Sistema",
+    theme_light: "Claro",
+    theme_dark: "Oscuro",
+    subtitle: "Reconstrucción estructural de páginas científicas escaneadas, detección de orden de lectura en columnas, incertidumbre explícita y registro inmutable de correcciones.",
+    nav_edition: "Edición comparativa",
+    nav_provenance: "Aparato de trazabilidad",
+    nav_export: "Exportación",
+    nav_cli: "CLI Python",
+    nav_principles: "Principios",
+    nav_source: "Código fuente (GitHub)",
+    sample_doc_label: "Documento de muestra:",
+    btn_reset: "Restaurar original",
+    btn_dl_tex: "Descargar .tex",
+    btn_dl_json: "Descargar .json",
+    btn_dl_md: "Descargar .md",
+    metric_blocks: "Bloques:",
+    metric_equations: "Ecuaciones:",
+    metric_uncertain: "Inciertos:",
+    metric_mean_conf: "Confianza media:",
+    facsimile_title: "Facsímil y regiones detectadas",
+    toggle_boxes: "Cajas",
+    toggle_order: "Orden",
+    legend_heading: "Encabezado",
+    legend_text: "Texto",
+    legend_equation: "Ecuación",
+    legend_figure: "Figura",
+    honest_note: "Maqueta esquemática por coordenadas del modelo de bloques. La ingesta real de PDF/TIFF se realiza mediante el comando Python <code>sdr reconstruct</code>.",
+    transcript_title: "Transcripción en orden canónico",
+    transcript_hint: "Clic en un bloque para auditar o corregir",
+    provenance_title: "Aparato de revisión y trazabilidad (Provenance)",
+    export_title: "Salida generada y exportación",
+    tab_json: "JSON (modelo)",
+    btn_copy: "Copiar salida",
+    btn_copied: "Copiado",
+    btn_unavailable: "No disponible",
+    btn_dl_active: "Descargar archivo",
+    export_note: "La salida refleja en vivo el orden de lectura resuelto y cualquier corrección registrada en el aparato de revisión. Los encabezados, ecuaciones y figuras se exportan desde el mismo modelo de bloques.",
+    cli_title: "Uso local con el paquete Python (<code>sdr</code>)",
+    cli_p1: "Esta página es una interfaz estática autónoma que ejecuta en el navegador el modelo de bloques, el algoritmo de orden de lectura en columnas y los exportadores en JavaScript sin dependencias externas ni servidores. Para procesar archivos PDF reales en disco con extracción de texto (<code>pdfplumber</code>), OCR (<code>pytesseract</code>), segmentación (<code>opencv</code>) e interfaz local de revisión (<code>FastAPI</code>), se utiliza el paquete Python del repositorio:",
+    cli_p2: "Estado conocido de alcance: en la versión actual del motor Python el reconocimiento matemático utiliza la capa de texto embebida del PDF y marca como <code>UNRESOLVED</code> las fórmulas que no pueden recuperarse con confianza, sin recurrir a modelos generativos externos.",
+    principles_title: "Principios del modelo documental",
+    p1_dt: "1. Un escaneo es una imagen, no una estructura lógica",
+    p1_dd: "Un PDF o TIFF digitalizado preserva píxeles, no jerarquía tipográfica. La reconstrucción útil exige separar regiones (encabezados, texto en columnas, ecuaciones, tablas, figuras) y reconstruir el orden de lectura antes de exportar.",
+    p2_dt: "2. Incertidumbre explícita frente a sustitución silenciosa",
+    p2_dd: "Cuando una palabra o símbolo queda por debajo del umbral de confianza (<code>&lt; 85 %</code> en el motor web) o no puede resolverse, el bloque conserva la marca <code>[UNCERTAIN]</code> vinculada a su caja de coordenadas en lugar de sustituirse por una conjetura no declarada.",
+    p3_dt: "3. Provenance por agregado (append-only)",
+    p3_dd: "Ninguna corrección humana borra la lectura inicial del reconocedor. Cada cambio agrega una entrada fechada en el historial del bloque (<code>OBSERVED</code> → <code>HUMAN_CORRECTED</code>), preservando la cadena completa de revisión.",
+    footer_license: "Obra original dedicada a <strong>Dominio Público — <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC0 1.0 Universal</a></strong> (<a href=\"LICENSE\">LICENSE</a>).",
+    footer_legal: "La dedicación CC0 1.0 Universal abarca el código, la documentación, las pruebas y esta interfaz web estática (sin CDNs ni activos de terceros). Las dependencias externas de Python declaradas en <code>pyproject.toml</code> conservan sus licencias originales.",
+    col_full: "ancho completo",
+    col_left: "col. izquierda",
+    col_right: "col. derecha",
+    col_n: "col.",
+    status_corrected: "CORREGIDO",
+    inspector_empty: "Seleccioná un bloque en el facsímil o en la transcripción para inspeccionar su trazabilidad.",
+    meta_id: "ID de bloque",
+    meta_order: "Orden de lectura",
+    meta_type_col: "Tipo / Columna",
+    meta_conf: "Confianza",
+    meta_state: "Estado",
+    edit_eq_label: "Expresión LaTeX del bloque:",
+    edit_txt_label: "Texto reconocido del bloque:",
+    edit_note_label: "Nota de revisión (opcional):",
+    edit_note_placeholder: "Ej.: cotejado contra edición original (Lichtäther)",
+    btn_apply_correction: "Registrar corrección",
+    prov_history_title: "Historial inmutable de provenance",
+    prov_rec_one: "registro",
+    prov_rec_many: "registros",
+    th_op: "Operación",
+    th_time: "Hora",
+    th_detail: "Detalle",
+    default_correction_note: "Corrección validada por revisor humano",
+    feedback_recorded: "Corrección registrada en",
+    feedback_restored: "Documento restaurado a su estado inicial.",
+    aria_block_prefix: "Bloque",
+    aria_conf_word: "confianza",
+    aria_pct_word: "por ciento",
+    locale: "es-AR"
+  },
+  en: {
+    page_title: "scientific-document-reconstructor — Structural edition and document provenance",
+    meta_note: "Document reconstruction tool · Python CLI + static web demo",
+    lang_label: "Lang:",
+    theme_label: "Theme:",
+    theme_system: "System",
+    theme_light: "Light",
+    theme_dark: "Dark",
+    subtitle: "Structural reconstruction of scanned scientific pages, multi-column reading order detection, explicit uncertainty, and append-only correction provenance.",
+    nav_edition: "Comparative edition",
+    nav_provenance: "Provenance inspector",
+    nav_export: "Export",
+    nav_cli: "Python CLI",
+    nav_principles: "Principles",
+    nav_source: "Source code (GitHub)",
+    sample_doc_label: "Sample document:",
+    btn_reset: "Restore original",
+    btn_dl_tex: "Download .tex",
+    btn_dl_json: "Download .json",
+    btn_dl_md: "Download .md",
+    metric_blocks: "Blocks:",
+    metric_equations: "Equations:",
+    metric_uncertain: "Uncertain:",
+    metric_mean_conf: "Mean confidence:",
+    facsimile_title: "Facsimile and detected regions",
+    toggle_boxes: "Boxes",
+    toggle_order: "Order",
+    legend_heading: "Heading",
+    legend_text: "Text",
+    legend_equation: "Equation",
+    legend_figure: "Figure",
+    honest_note: "Schematic coordinate mockup of the block model. Real PDF/TIFF ingestion is performed via the Python CLI command <code>sdr reconstruct</code>.",
+    transcript_title: "Canonical reading-order transcript",
+    transcript_hint: "Click a block to inspect or correct",
+    provenance_title: "Review and provenance apparatus",
+    export_title: "Generated output and export",
+    tab_json: "JSON (model)",
+    btn_copy: "Copy output",
+    btn_copied: "Copied",
+    btn_unavailable: "Unavailable",
+    btn_dl_active: "Download file",
+    export_note: "Output live-reflects the resolved reading order and any correction recorded in the review apparatus. Headings, equations, and figures are exported from the same block model.",
+    cli_title: "Local usage with the Python package (<code>sdr</code>)",
+    cli_p1: "This page is a self-contained static interface running the block model, column reading-order algorithm, and exporters in browser JavaScript with no external dependencies or servers. To process real PDF files on disk with text extraction (<code>pdfplumber</code>), OCR (<code>pytesseract</code>), segmentation (<code>opencv</code>), and the local review server (<code>FastAPI</code>), use the Python package in this repository:",
+    cli_p2: "Known scope status: in the current Python engine release, math recognition reads the embedded PDF text layer and marks unrecoverable formulas as <code>UNRESOLVED</code> without calling external generative models.",
+    principles_title: "Document model principles",
+    p1_dt: "1. A scan is an image, not a logical structure",
+    p1_dd: "A digitized PDF or TIFF preserves pixels, not typographic hierarchy. Useful reconstruction requires separating regions (headings, multi-column text, equations, tables, figures) and recovering reading order before exporting.",
+    p2_dt: "2. Explicit uncertainty over silent substitution",
+    p2_dd: "When a word or symbol falls below the confidence threshold (<code>&lt; 85%</code> in the web engine) or cannot be resolved, the block retains the <code>[UNCERTAIN]</code> marker bound to its bounding box instead of being silently guessed.",
+    p3_dt: "3. Append-only provenance",
+    p3_dd: "No human correction erases the recognizer's initial reading. Every change appends a timestamped entry to the block's history (<code>OBSERVED</code> → <code>HUMAN_CORRECTED</code>), preserving the full review trail.",
+    footer_license: "Original work dedicated to the <strong>Public Domain — <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC0 1.0 Universal</a></strong> (<a href=\"LICENSE\">LICENSE</a>).",
+    footer_legal: "The CC0 1.0 Universal dedication covers the code, documentation, tests, and this static web interface (no CDNs or third-party assets). External Python dependencies declared in <code>pyproject.toml</code> retain their original licenses.",
+    col_full: "full width",
+    col_left: "left col.",
+    col_right: "right col.",
+    col_n: "col.",
+    status_corrected: "CORRECTED",
+    inspector_empty: "Select a block in the facsimile or transcript to inspect its provenance.",
+    meta_id: "Block ID",
+    meta_order: "Reading order",
+    meta_type_col: "Type / Column",
+    meta_conf: "Confidence",
+    meta_state: "Status",
+    edit_eq_label: "Block LaTeX expression:",
+    edit_txt_label: "Recognized block text:",
+    edit_note_label: "Review note (optional):",
+    edit_note_placeholder: "e.g., checked against original edition (Lichtäther)",
+    btn_apply_correction: "Record correction",
+    prov_history_title: "Immutable provenance history",
+    prov_rec_one: "entry",
+    prov_rec_many: "entries",
+    th_op: "Operation",
+    th_time: "Time",
+    th_detail: "Detail",
+    default_correction_note: "Correction verified by human reviewer",
+    feedback_recorded: "Correction recorded on",
+    feedback_restored: "Document restored to its initial state.",
+    aria_block_prefix: "Block",
+    aria_conf_word: "confidence",
+    aria_pct_word: "percent",
+    locale: "en-US"
+  }
+};
+
+let currentLang = "es";
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
+}
+
+function getStoredLang() {
+  try {
+    const val = localStorage.getItem(LANG_STORAGE_KEY);
+    if (val === "es" || val === "en") return val;
+  } catch (e) {}
+  return "es";
+}
+
+function applyLang(lang, persist = true) {
+  currentLang = lang === "en" ? "en" : "es";
+  document.documentElement.setAttribute("lang", currentLang);
+  document.title = t("page_title");
+
+  if (persist) {
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    } catch (e) {}
+  }
+
+  document.querySelectorAll(".lang-btn").forEach(btn => {
+    const isSelected = btn.getAttribute("data-lang-choice") === currentLang;
+    btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+  });
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (key) el.textContent = t(key);
+  });
+
+  document.querySelectorAll("[data-i18n-html]").forEach(el => {
+    const key = el.getAttribute("data-i18n-html");
+    if (key) el.innerHTML = t(key);
+  });
+}
+
+function initLangSwitcher() {
+  applyLang(getStoredLang(), false);
+  document.querySelectorAll(".lang-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const choice = btn.getAttribute("data-lang-choice");
+      applyLang(choice, true);
+      lastActionFeedback = "";
+      renderAll();
+    });
+  });
+}
 
 const PRESETS = {
   einstein_1905: {
@@ -512,17 +737,17 @@ function escapeHtml(str) {
 }
 
 function columnLabel(col) {
-  if (col === 0) return "ancho completo";
-  if (col === 1) return "col. izquierda";
-  if (col === 2) return "col. derecha";
-  return `col. ${col}`;
+  if (col === 0) return t("col_full");
+  if (col === 1) return t("col_left");
+  if (col === 2) return t("col_right");
+  return `${t("col_n")} ${col}`;
 }
 
 function formatTime(isoStr) {
   try {
     const d = new Date(isoStr);
     if (Number.isNaN(d.getTime())) return isoStr;
-    return d.toLocaleTimeString("es-AR", { hour12: false });
+    return d.toLocaleTimeString(t("locale"), { hour12: false });
   } catch (e) {
     return isoStr;
   }
@@ -686,7 +911,7 @@ function renderScanOverlay(orderedBlocks) {
 
     const confPct = Math.round(b.confidence * 100);
     btn.title = `#${b.readingOrder} ${b.type} (${confPct} %)`;
-    btn.setAttribute("aria-label", `Bloque ${b.readingOrder}, ${b.type}, confianza ${confPct} por ciento`);
+    btn.setAttribute("aria-label", `${t("aria_block_prefix")} ${b.readingOrder}, ${b.type}, ${t("aria_conf_word")} ${confPct} ${t("aria_pct_word")}`);
     btn.setAttribute("aria-pressed", b.id === selectedBlockId ? "true" : "false");
 
     const tag = document.createElement("span");
@@ -721,7 +946,7 @@ function renderReconstructedDoc(orderedBlocks) {
       statusText = `[UNCERTAIN · ${Math.round(b.confidence * 100)}\u00a0%]`;
     } else if (wasCorrected) {
       statusClass += " is-corrected";
-      statusText = `CORREGIDO · 100\u00a0%`;
+      statusText = `${t("status_corrected")} · 100\u00a0%`;
     }
 
     const meta = document.createElement("div");
@@ -778,7 +1003,7 @@ function renderAuditInspector(orderedBlocks) {
 
   const block = orderedBlocks.find(b => b.id === selectedBlockId);
   if (!block) {
-    container.innerHTML = `<p class="section-note">Seleccioná un bloque en el facsímil o en la transcripción para inspeccionar su trazabilidad.</p>`;
+    container.innerHTML = `<p class="section-note">${escapeHtml(t("inspector_empty"))}</p>`;
     return;
   }
 
@@ -800,42 +1025,42 @@ function renderAuditInspector(orderedBlocks) {
   container.innerHTML = `
     <div class="inspector-pane">
       <dl class="meta-dl">
-        <div><dt>ID de bloque</dt><dd>${escapeHtml(block.id)}</dd></div>
-        <div><dt>Orden de lectura</dt><dd>#${block.readingOrder}</dd></div>
-        <div><dt>Tipo / Columna</dt><dd>${escapeHtml(block.type)} · ${escapeHtml(columnLabel(block.column))}</dd></div>
+        <div><dt>${escapeHtml(t("meta_id"))}</dt><dd>${escapeHtml(block.id)}</dd></div>
+        <div><dt>${escapeHtml(t("meta_order"))}</dt><dd>#${block.readingOrder}</dd></div>
+        <div><dt>${escapeHtml(t("meta_type_col"))}</dt><dd>${escapeHtml(block.type)} · ${escapeHtml(columnLabel(block.column))}</dd></div>
         <div><dt>BBox [x, y, w, h]</dt><dd>${escapeHtml(bboxStr)}</dd></div>
-        <div><dt>Confianza</dt><dd>${escapeHtml(confPct)}</dd></div>
-        <div><dt>Estado</dt><dd class="${block.isUncertain ? "is-uncertain" : ""}">${escapeHtml(statusLabel)}</dd></div>
+        <div><dt>${escapeHtml(t("meta_conf"))}</dt><dd>${escapeHtml(confPct)}</dd></div>
+        <div><dt>${escapeHtml(t("meta_state"))}</dt><dd class="${block.isUncertain ? "is-uncertain" : ""}">${escapeHtml(statusLabel)}</dd></div>
       </dl>
 
       <form id="block-edit-form" class="edit-form">
         <div class="field-group">
-          <label for="edit-content-input">${isEq ? "Expresión LaTeX del bloque:" : "Texto reconocido del bloque:"}</label>
+          <label for="edit-content-input">${escapeHtml(isEq ? t("edit_eq_label") : t("edit_txt_label"))}</label>
           <textarea id="edit-content-input" rows="4" class="${isEq ? "is-mono" : ""}">${escapeHtml(isEq ? (block.latex || block.content) : block.content)}</textarea>
         </div>
 
         <div class="field-group">
-          <label for="edit-note-input">Nota de revisión (opcional):</label>
-          <input id="edit-note-input" type="text" placeholder="Ej.: cotejado contra edición original (Lichtäther)">
+          <label for="edit-note-input">${escapeHtml(t("edit_note_label"))}</label>
+          <input id="edit-note-input" type="text" placeholder="${escapeHtml(t("edit_note_placeholder"))}">
         </div>
 
         <div class="form-actions">
-          <button type="submit" id="apply-correction-btn" class="btn btn-primary">Registrar corrección</button>
+          <button type="submit" id="apply-correction-btn" class="btn btn-primary">${escapeHtml(t("btn_apply_correction"))}</button>
           <span id="correction-feedback" class="feedback-msg" role="status">${escapeHtml(lastActionFeedback)}</span>
         </div>
       </form>
     </div>
 
     <div class="inspector-pane">
-      <h3 class="subhead">Historial inmutable de provenance (${block.provenance.length} ${block.provenance.length === 1 ? "registro" : "registros"})</h3>
+      <h3 class="subhead">${escapeHtml(t("prov_history_title"))} (${block.provenance.length} ${escapeHtml(block.provenance.length === 1 ? t("prov_rec_one") : t("prov_rec_many"))})</h3>
       <div class="table-scroll">
         <table class="prov-table">
           <thead>
             <tr>
               <th>#</th>
-              <th>Operación</th>
-              <th>Hora</th>
-              <th>Detalle</th>
+              <th>${escapeHtml(t("th_op"))}</th>
+              <th>${escapeHtml(t("th_time"))}</th>
+              <th>${escapeHtml(t("th_detail"))}</th>
             </tr>
           </thead>
           <tbody>
@@ -855,10 +1080,10 @@ function renderAuditInspector(orderedBlocks) {
       const newText = textEl ? textEl.value : "";
       const note = (noteEl && noteEl.value.trim())
         ? noteEl.value.trim()
-        : "Corrección validada por revisor humano";
+        : t("default_correction_note");
 
       block.addCorrection(newText, note);
-      lastActionFeedback = `Corrección registrada en ${block.id} (${formatTime(new Date().toISOString())}).`;
+      lastActionFeedback = `${t("feedback_recorded")} ${block.id} (${formatTime(new Date().toISOString())}).`;
       renderAll();
     });
   }
@@ -948,7 +1173,7 @@ function attachEventListeners() {
   document.getElementById("reset-doc-btn")?.addEventListener("click", () => {
     currentDoc = buildDocFromPreset(currentPresetKey);
     selectedBlockId = pickDefaultBlockId(currentDoc.blocks);
-    lastActionFeedback = "Documento restaurado a su estado inicial.";
+    lastActionFeedback = t("feedback_restored");
     renderAll();
   });
 
@@ -963,11 +1188,11 @@ function attachEventListeners() {
     const out = getExportData(activeExportFormat, orderedBlocks);
     try {
       await navigator.clipboard.writeText(out.content);
-      copyBtn.textContent = "Copiado";
-      setTimeout(() => { copyBtn.textContent = "Copiar salida"; }, 1600);
+      copyBtn.textContent = t("btn_copied");
+      setTimeout(() => { copyBtn.textContent = t("btn_copy"); }, 1600);
     } catch (e) {
-      copyBtn.textContent = "No disponible";
-      setTimeout(() => { copyBtn.textContent = "Copiar salida"; }, 1600);
+      copyBtn.textContent = t("btn_unavailable");
+      setTimeout(() => { copyBtn.textContent = t("btn_copy"); }, 1600);
     }
   });
 
@@ -998,6 +1223,7 @@ function attachEventListeners() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initLangSwitcher();
   initThemeSwitcher();
   initPresetSelector();
   attachEventListeners();

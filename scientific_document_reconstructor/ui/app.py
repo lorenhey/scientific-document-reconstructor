@@ -1,3 +1,5 @@
+"""Interfaz web local de revisión humana (FastAPI) para SDR. / Local FastAPI human review interface for SDR."""
+
 import os
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -5,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from ..pipeline.manager import PipelineManager
 
-app = FastAPI(title="SDR Review Interface")
+app = FastAPI(title="Interfaz de revisión SDR / SDR Review Interface")
 
 # We will inject the project dir at runtime
 PROJECT_DIR = os.getenv("SDR_PROJECT_DIR", "")
@@ -24,15 +26,25 @@ def startup_event():
 @app.get("/", response_class=HTMLResponse)
 def index():
     doc = manager.document
+    doc_title = doc.metadata.title or "Documento / Document"
+    page_items = "".join(
+        f'<div class="page-thumb" data-page-num="{p.page_number}" onclick="loadPage({p.page_number})">Página {p.page_number}</div>'
+        for p in doc.pages
+    )
     html = f"""
-    <html>
+    <!DOCTYPE html>
+    <html lang="es">
     <head>
-        <title>SDR Review: {doc.metadata.title or 'Document'}</title>
+        <meta charset="utf-8">
+        <title>Revisión SDR / SDR Review: {doc_title}</title>
         <style>
             body {{ font-family: sans-serif; margin: 0; display: flex; }}
-            #sidebar {{ width: 250px; background: #f0f0f0; padding: 10px; height: 100vh; overflow-y: auto; }}
-            #content {{ flex: 1; padding: 20px; overflow-y: auto; height: 100vh; }}
-            .page-thumb {{ cursor: pointer; padding: 5px; margin-bottom: 5px; background: #ddd; }}
+            #sidebar {{ width: 260px; background: #f0f0f0; padding: 12px; height: 100vh; overflow-y: auto; box-sizing: border-box; }}
+            #content {{ flex: 1; padding: 20px; overflow-y: auto; height: 100vh; box-sizing: border-box; }}
+            .lang-bar {{ display: flex; gap: 4px; margin-bottom: 12px; }}
+            .lang-btn {{ padding: 4px 8px; border: 1px solid #888; background: #fff; cursor: pointer; font-size: 12px; }}
+            .lang-btn.active {{ background: #111; color: #fff; border-color: #111; }}
+            .page-thumb {{ cursor: pointer; padding: 6px; margin-bottom: 5px; background: #ddd; }}
             .page-thumb:hover {{ background: #ccc; }}
             .block {{ border: 1px solid #999; margin-bottom: 10px; padding: 10px; }}
             .uncertain {{ border-color: red; background: #fff0f0; }}
@@ -41,23 +53,51 @@ def index():
     </head>
     <body>
         <div id="sidebar">
-            <h3>Pages</h3>
-            {"".join(f'<div class="page-thumb" onclick="loadPage({p.page_number})">Page {p.page_number}</div>' for p in doc.pages)}
+            <div class="lang-bar" role="radiogroup" aria-label="Idioma / Language">
+                <button type="button" class="lang-btn active" id="btn-es" onclick="setLang('es')">ES</button>
+                <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+            </div>
+            <h3 id="sidebar-title">Páginas</h3>
+            {page_items}
         </div>
         <div id="content">
-            <h2>Select a page to review</h2>
+            <h2 id="main-prompt">Seleccione una página para revisar</h2>
             <div id="page-view"></div>
         </div>
         <script>
+            const UI_STR = {{
+                es: {{ pages: "Páginas", page: "Página", prompt: "Seleccione una página para revisar", blocks: "Bloques" }},
+                en: {{ pages: "Pages", page: "Page", prompt: "Select a page to review", blocks: "Blocks" }}
+            }};
+            let currentLang = "es";
+            let currentPageNum = null;
+
+            function setLang(lang) {{
+                currentLang = lang === "en" ? "en" : "es";
+                document.documentElement.lang = currentLang;
+                document.getElementById("btn-es").classList.toggle("active", currentLang === "es");
+                document.getElementById("btn-en").classList.toggle("active", currentLang === "en");
+                document.getElementById("sidebar-title").textContent = UI_STR[currentLang].pages;
+                document.getElementById("main-prompt").textContent = UI_STR[currentLang].prompt;
+                document.querySelectorAll(".page-thumb").forEach(el => {{
+                    el.textContent = `${{UI_STR[currentLang].page}} ${{el.dataset.pageNum}}`;
+                }});
+                if (currentPageNum !== null) {{
+                    loadPage(currentPageNum);
+                }}
+            }}
+
             async function loadPage(pageNum) {{
+                currentPageNum = pageNum;
                 const res = await fetch(`/api/pages/${{pageNum}}`);
                 const page = await res.json();
-                
-                let html = `<h3>Page ${{page.page_number}}</h3>`;
+                const s = UI_STR[currentLang];
+
+                let html = `<h3>${{s.page}} ${{page.page_number}}</h3>`;
                 html += `<div style="display: flex; gap: 20px;">`;
                 html += `<div style="flex: 1;"><img src="/pages/page_${{String(pageNum).padStart(4, '0')}}.png" class="facsimile" /></div>`;
-                html += `<div style="flex: 1;"><h4>Blocks</h4>`;
-                
+                html += `<div style="flex: 1;"><h4>${{s.blocks}}</h4>`;
+
                 page.blocks.forEach(b => {{
                     const isUncertain = b.provenance.some(p => p.operation === 'UNRESOLVED');
                     const cls = isUncertain ? "block uncertain" : "block";
@@ -66,11 +106,11 @@ def index():
                         <textarea style="width:100%; height:80px;" onchange="updateBlock('${{b.id}}', this.value)">${{b.content || ''}}</textarea>
                     </div>`;
                 }});
-                
+
                 html += `</div></div>`;
                 document.getElementById('page-view').innerHTML = html;
             }}
-            
+
             async function updateBlock(blockId, newContent) {{
                 await fetch(`/api/blocks/${{blockId}}`, {{
                     method: 'PUT',
@@ -99,7 +139,7 @@ def update_block(block_id: str, update: BlockUpdate):
     block = manager.document.get_block_by_id(block_id)
     if not block:
         raise HTTPException(status_code=404, detail="Block not found")
-    
+
     # Audit trail
     block.add_provenance(
         operation="CORRECTED",

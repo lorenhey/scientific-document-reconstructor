@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>scientific-document-reconstructor — Edición estructural y trazabilidad documental</title>
-  <meta name="description" content="Reconstrucción estructural de documentos científicos escaneados con incertidumbre explícita, trazabilidad por bloque y exportación a LaTeX, JSON y Markdown.">
+  <meta name="description" content="Reconstrucción estructural de documentos científicos escaneados con incertidumbre explícita, trazabilidad por bloque y exportación a LaTeX, JSON y Markdown. / Structural reconstruction of scanned scientific documents with explicit uncertainty, block-level provenance, and export to LaTeX, JSON, and Markdown.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
   <script>
     (function () {
@@ -28,67 +28,71 @@
 
     <header class="site-header">
       <div class="header-meta-bar">
-        <span class="meta-note">Herramienta de reconstrucción documental · Python CLI + demostración web estática</span>
-        <div class="theme-control" role="radiogroup" aria-label="Tema visual">
-          <span class="theme-label">Tema:</span>
-          <button type="button" class="theme-btn" role="radio" aria-checked="true" data-theme-choice="system">Sistema</button>
-          <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-choice="light">Claro</button>
-          <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-choice="dark">Oscuro</button>
+        <span class="meta-note" data-i18n="meta_note">Herramienta de reconstrucción documental · Python CLI + demostración web estática</span>
+        <div class="header-controls">
+          <div class="lang-control" role="radiogroup" aria-label="Idioma / Language">
+            <span class="theme-label" data-i18n="lang_label">Idioma:</span>
+            <button type="button" class="lang-btn" role="radio" aria-checked="true" data-lang-choice="es">ES</button>
+            <button type="button" class="lang-btn" role="radio" aria-checked="false" data-lang-choice="en">EN</button>
+          </div>
+          <div class="theme-control" role="radiogroup" aria-label="Tema visual / Visual theme">
+            <span class="theme-label" data-i18n="theme_label">Tema:</span>
+            <button type="button" class="theme-btn" role="radio" aria-checked="true" data-theme-choice="system" data-i18n="theme_system">Sistema</button>
+            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-choice="light" data-i18n="theme_light">Claro</button>
+            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-choice="dark" data-i18n="theme_dark">Oscuro</button>
+          </div>
         </div>
       </div>
 
       <div class="masthead">
         <h1>scientific-document-reconstructor</h1>
-        <p class="subtitle">Reconstrucción estructural de páginas científicas escaneadas, detección de orden de lectura en columnas, incertidumbre explícita y registro inmutable de correcciones.</p>
+        <p class="subtitle" data-i18n="subtitle">Reconstrucción estructural de páginas científicas escaneadas, detección de orden de lectura en columnas, incertidumbre explícita y registro inmutable de correcciones.</p>
       </div>
 
-      <nav class="site-nav" aria-label="Secciones de la página">
-        <a href="#edicion">Edición comparativa</a>
-        <a href="#aparato">Aparato de trazabilidad</a>
-        <a href="#exportacion">Exportación</a>
-        <a href="#cli">CLI Python</a>
-        <a href="#principios">Principios</a>
-        <a href="https://github.com/lorenhey/scientific-document-reconstructor" target="_blank" rel="noopener noreferrer">Código fuente (GitHub)</a>
+      <nav class="site-nav" aria-label="Secciones de la página / Page sections">
+        <a href="#edicion" data-i18n="nav_edition">Edición comparativa</a>
+        <a href="#aparato" data-i18n="nav_provenance">Aparato de trazabilidad</a>
+        <a href="#exportacion" data-i18n="nav_export">Exportación</a>
+        <a href="#cli" data-i18n="nav_cli">CLI Python</a>
+        <a href="#principios" data-i18n="nav_principles">Principios</a>
+        <a href="https://github.com/lorenhey/scientific-document-reconstructor" target="_blank" rel="noopener noreferrer" data-i18n="nav_source">Código fuente (GitHub)</a>
       </nav>
     </header>
 
     <main>
-      <!-- Selección de documento y acciones directas -->
-      <section class="doc-toolbar" aria-label="Selección de documento">
+      <section class="doc-toolbar" aria-label="Selección de documento / Document selection">
         <div class="toolbar-row">
           <div class="selector-group">
-            <label for="preset-selector">Documento de muestra:</label>
+            <label for="preset-selector" data-i18n="sample_doc_label">Documento de muestra:</label>
             <select id="preset-selector"></select>
           </div>
           <div class="action-group">
-            <button type="button" id="reset-doc-btn" class="btn">Restaurar original</button>
-            <button type="button" id="export-latex-btn" class="btn btn-primary">Descargar .tex</button>
-            <button type="button" id="export-json-btn" class="btn">Descargar .json</button>
-            <button type="button" id="export-md-btn" class="btn">Descargar .md</button>
+            <button type="button" id="reset-doc-btn" class="btn" data-i18n="btn_reset">Restaurar original</button>
+            <button type="button" id="export-latex-btn" class="btn btn-primary" data-i18n="btn_dl_tex">Descargar .tex</button>
+            <button type="button" id="export-json-btn" class="btn" data-i18n="btn_dl_json">Descargar .json</button>
+            <button type="button" id="export-md-btn" class="btn" data-i18n="btn_dl_md">Descargar .md</button>
           </div>
         </div>
 
         <div class="summary-strip">
           <span id="doc-citation" class="doc-citation"></span>
-          <div class="summary-metrics" aria-label="Resumen estructural del documento">
-            <span>Bloques: <strong id="stat-total-blocks">--</strong></span>
-            <span>Ecuaciones: <strong id="stat-equations">--</strong></span>
-            <span>Inciertos: <strong id="stat-uncertain-blocks">--</strong></span>
-            <span>Confianza media: <strong id="stat-mean-conf">--</strong></span>
+          <div class="summary-metrics" aria-label="Resumen estructural del documento / Structural document summary">
+            <span><span data-i18n="metric_blocks">Bloques:</span> <strong id="stat-total-blocks">--</strong></span>
+            <span><span data-i18n="metric_equations">Ecuaciones:</span> <strong id="stat-equations">--</strong></span>
+            <span><span data-i18n="metric_uncertain">Inciertos:</span> <strong id="stat-uncertain-blocks">--</strong></span>
+            <span><span data-i18n="metric_mean_conf">Confianza media:</span> <strong id="stat-mean-conf">--</strong></span>
           </div>
         </div>
       </section>
 
-      <!-- 1. Edición comparativa: Facsímil <-> Transcripción -->
       <section id="edicion" class="section-block">
         <div class="edition-grid">
-          <!-- Columna izquierda: Facsímil esquemático -->
           <div class="pane pane-facsimile">
             <div class="pane-header">
-              <h2>Facsímil y regiones detectadas <span class="pane-dim">(800 × 520 px)</span></h2>
+              <h2><span data-i18n="facsimile_title">Facsímil y regiones detectadas</span> <span class="pane-dim">(800 × 520 px)</span></h2>
               <div class="pane-toggles">
-                <label class="inline-check"><input type="checkbox" id="toggle-boxes" checked> Cajas</label>
-                <label class="inline-check"><input type="checkbox" id="toggle-order" checked> Orden</label>
+                <label class="inline-check"><input type="checkbox" id="toggle-boxes" checked> <span data-i18n="toggle_boxes">Cajas</span></label>
+                <label class="inline-check"><input type="checkbox" id="toggle-order" checked> <span data-i18n="toggle_order">Orden</span></label>
               </div>
             </div>
 
@@ -100,76 +104,71 @@
             </div>
 
             <div class="facsimile-footer">
-              <div class="bbox-legend" aria-label="Leyenda de tipos de bloque">
-                <span><i class="swatch swatch-heading"></i> Encabezado</span>
-                <span><i class="swatch swatch-text"></i> Texto</span>
-                <span><i class="swatch swatch-equation"></i> Ecuación</span>
-                <span><i class="swatch swatch-figure"></i> Figura</span>
+              <div class="bbox-legend" aria-label="Leyenda de tipos de bloque / Block type legend">
+                <span><i class="swatch swatch-heading"></i> <span data-i18n="legend_heading">Encabezado</span></span>
+                <span><i class="swatch swatch-text"></i> <span data-i18n="legend_text">Texto</span></span>
+                <span><i class="swatch swatch-equation"></i> <span data-i18n="legend_equation">Ecuación</span></span>
+                <span><i class="swatch swatch-figure"></i> <span data-i18n="legend_figure">Figura</span></span>
               </div>
-              <p class="honest-note">Maqueta esquemática por coordenadas del modelo de bloques. La ingesta real de PDF/TIFF se realiza mediante el comando Python <code>sdr reconstruct</code>.</p>
+              <p class="honest-note" data-i18n-html="honest_note">Maqueta esquemática por coordenadas del modelo de bloques. La ingesta real de PDF/TIFF se realiza mediante el comando Python <code>sdr reconstruct</code>.</p>
             </div>
           </div>
 
-          <!-- Columna derecha: Transcripción estructurada -->
           <div class="pane pane-transcript">
             <div class="pane-header">
-              <h2>Transcripción en orden canónico</h2>
-              <span class="pane-hint">Clic en un bloque para auditar o corregir</span>
+              <h2 data-i18n="transcript_title">Transcripción en orden canónico</h2>
+              <span class="pane-hint" data-i18n="transcript_hint">Clic en un bloque para auditar o corregir</span>
             </div>
             <div id="reconstructed-content" class="reconstructed-content"></div>
           </div>
         </div>
       </section>
 
-      <!-- 2. Aparato de revisión y trazabilidad (Provenance) -->
       <section id="aparato" class="section-block">
-        <h2 class="section-title">Aparato de revisión y trazabilidad (Provenance)</h2>
+        <h2 class="section-title" data-i18n="provenance_title">Aparato de revisión y trazabilidad (Provenance)</h2>
         <div id="inspector-content" class="inspector-grid"></div>
       </section>
 
-      <!-- 3. Vista previa y exportación en vivo -->
       <section id="exportacion" class="section-block">
         <div class="section-header-row">
-          <h2 class="section-title">Salida generada y exportación</h2>
+          <h2 class="section-title" data-i18n="export_title">Salida generada y exportación</h2>
           <div class="export-controls">
-            <div class="format-switch" role="tablist" aria-label="Formato de vista previa">
+            <div class="format-switch" role="tablist" aria-label="Formato de vista previa / Preview format">
               <button type="button" class="format-btn is-active" role="tab" aria-selected="true" data-format="latex">LaTeX (.tex)</button>
-              <button type="button" class="format-btn" role="tab" aria-selected="false" data-format="json">JSON (modelo)</button>
+              <button type="button" class="format-btn" role="tab" aria-selected="false" data-format="json" data-i18n="tab_json">JSON (modelo)</button>
               <button type="button" class="format-btn" role="tab" aria-selected="false" data-format="markdown">Markdown (.md)</button>
             </div>
-            <button type="button" id="copy-export-btn" class="btn">Copiar salida</button>
-            <button type="button" id="download-active-export-btn" class="btn btn-primary">Descargar archivo</button>
+            <button type="button" id="copy-export-btn" class="btn" data-i18n="btn_copy">Copiar salida</button>
+            <button type="button" id="download-active-export-btn" class="btn btn-primary" data-i18n="btn_dl_active">Descargar archivo</button>
           </div>
         </div>
-        <p class="section-note">La salida refleja en vivo el orden de lectura resuelto y cualquier corrección registrada en el aparato de revisión. Los encabezados, ecuaciones y figuras se exportan desde el mismo modelo de bloques.</p>
+        <p class="section-note" data-i18n="export_note">La salida refleja en vivo el orden de lectura resuelto y cualquier corrección registrada en el aparato de revisión. Los encabezados, ecuaciones y figuras se exportan desde el mismo modelo de bloques.</p>
         <pre id="export-preview" class="code-preview"></pre>
       </section>
 
-      <!-- 4. Uso desde CLI Python -->
       <section id="cli" class="section-block prose-section">
-        <h2 class="section-title">Uso local con el paquete Python (<code>sdr</code>)</h2>
-        <p>Esta página es una interfaz estática autónoma que ejecuta en el navegador el modelo de bloques, el algoritmo de orden de lectura en columnas y los exportadores en JavaScript sin dependencias externas ni servidores. Para procesar archivos PDF reales en disco con extracción de texto (<code>pdfplumber</code>), OCR (<code>pytesseract</code>), segmentación (<code>opencv</code>) e interfaz local de revisión (<code>FastAPI</code>), se utiliza el paquete Python del repositorio:</p>
+        <h2 class="section-title" data-i18n-html="cli_title">Uso local con el paquete Python (<code>sdr</code>)</h2>
+        <p data-i18n-html="cli_p1">Esta página es una interfaz estática autónoma que ejecuta en el navegador el modelo de bloques, el algoritmo de orden de lectura en columnas y los exportadores en JavaScript sin dependencias externas ni servidores. Para procesar archivos PDF reales en disco con extracción de texto (<code>pdfplumber</code>), OCR (<code>pytesseract</code>), segmentación (<code>opencv</code>) e interfaz local de revisión (<code>FastAPI</code>), se utiliza el paquete Python del repositorio:</p>
         <pre class="code-snippet"><code>pip install -e .
 sdr inspect documento.pdf
 sdr reconstruct documento.pdf
 sdr validate documento.pdf.sdr
 sdr export documento.pdf.sdr --format latex   # también: json | html
 sdr review documento.pdf.sdr --port 8000</code></pre>
-        <p>Estado conocido de alcance: en la versión actual del motor Python el reconocimiento matemático utiliza la capa de texto embebida del PDF y marca como <code>UNRESOLVED</code> las fórmulas que no pueden recuperarse con confianza, sin recurrir a modelos generativos externos.</p>
+        <p data-i18n-html="cli_p2">Estado conocido de alcance: en la versión actual del motor Python el reconocimiento matemático utiliza la capa de texto embebida del PDF y marca como <code>UNRESOLVED</code> las fórmulas que no pueden recuperarse con confianza, sin recurrir a modelos generativos externos.</p>
       </section>
 
-      <!-- 5. Principios de diseño -->
       <section id="principios" class="section-block prose-section">
-        <h2 class="section-title">Principios del modelo documental</h2>
+        <h2 class="section-title" data-i18n="principles_title">Principios del modelo documental</h2>
         <dl class="principles-list">
-          <dt>1. Un escaneo es una imagen, no una estructura lógica</dt>
-          <dd>Un PDF o TIFF digitalizado preserva píxeles, no jerarquía tipográfica. La reconstrucción útil exige separar regiones (encabezados, texto en columnas, ecuaciones, tablas, figuras) y reconstruir el orden de lectura antes de exportar.</dd>
+          <dt data-i18n="p1_dt">1. Un escaneo es una imagen, no una estructura lógica</dt>
+          <dd data-i18n="p1_dd">Un PDF o TIFF digitalizado preserva píxeles, no jerarquía tipográfica. La reconstrucción útil exige separar regiones (encabezados, texto en columnas, ecuaciones, tablas, figuras) y reconstruir el orden de lectura antes de exportar.</dd>
 
-          <dt>2. Incertidumbre explícita frente a sustitución silenciosa</dt>
-          <dd>Cuando una palabra o símbolo queda por debajo del umbral de confianza (<code>&lt; 85 %</code> en el motor web) o no puede resolverse, el bloque conserva la marca <code>[UNCERTAIN]</code> vinculada a su caja de coordenadas en lugar de sustituirse por una conjetura no declarada.</dd>
+          <dt data-i18n="p2_dt">2. Incertidumbre explícita frente a sustitución silenciosa</dt>
+          <dd data-i18n-html="p2_dd">Cuando una palabra o símbolo queda por debajo del umbral de confianza (<code>&lt; 85 %</code> en el motor web) o no puede resolverse, el bloque conserva la marca <code>[UNCERTAIN]</code> vinculada a su caja de coordenadas en lugar de sustituirse por una conjetura no declarada.</dd>
 
-          <dt>3. Provenance por agregado (append-only)</dt>
-          <dd>Ninguna corrección humana borra la lectura inicial del reconocedor. Cada cambio agrega una entrada fechada en el historial del bloque (<code>OBSERVED</code> → <code>HUMAN_CORRECTED</code>), preservando la cadena completa de revisión.</dd>
+          <dt data-i18n="p3_dt">3. Provenance por agregado (append-only)</dt>
+          <dd data-i18n-html="p3_dd">Ninguna corrección humana borra la lectura inicial del reconocedor. Cada cambio agrega una entrada fechada en el historial del bloque (<code>OBSERVED</code> → <code>HUMAN_CORRECTED</code>), preservando la cadena completa de revisión.</dd>
         </dl>
       </section>
     </main>
@@ -179,11 +178,11 @@ sdr review documento.pdf.sdr --port 8000</code></pre>
         <div>
           <strong>scientific-document-reconstructor</strong> · <a href="https://github.com/lorenhey/scientific-document-reconstructor" target="_blank" rel="noopener noreferrer">github.com/lorenhey/scientific-document-reconstructor</a>
         </div>
-        <div>
+        <div data-i18n-html="footer_license">
           Obra original dedicada a <strong>Dominio Público — <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a></strong> (<a href="LICENSE">LICENSE</a>).
         </div>
       </div>
-      <p class="footer-legal">La dedicación CC0 1.0 Universal abarca el código, la documentación, las pruebas y esta interfaz web estática (sin CDNs ni activos de terceros). Las dependencias externas de Python declaradas en <code>pyproject.toml</code> conservan sus licencias originales.</p>
+      <p class="footer-legal" data-i18n-html="footer_legal">La dedicación CC0 1.0 Universal abarca el código, la documentación, las pruebas y esta interfaz web estática (sin CDNs ni activos de terceros). Las dependencias externas de Python declaradas en <code>pyproject.toml</code> conservan sus licencias originales.</p>
     </footer>
 
   </div>

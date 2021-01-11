@@ -4,11 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scientific-document-reconstructor"
-version = "0.1.0"
-authors = [
-  { name="Lorenzo", email="lorenhey@github.com" },
-]
-description = "Reconstructing scientific documents from scans into structured, auditable digital editions."
+version = "1.1.0"
+description = "CLI y biblioteca en Python para extraer texto, bloques de layout y ecuaciones desde PDF a LaTeX, JSON o HTML. / Python CLI and library for extracting text, layout blocks, and equations from PDF files into LaTeX, JSON, or HTML."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
